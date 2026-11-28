@@ -38,7 +38,7 @@ export default function AboutHero() {
       />
 
       {/* Main content */}
-      <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center px-4 pt-8 pb-12 text-center sm:px-6 sm:pt-10 sm:pb-14 lg:px-8 lg:pt-12 lg:pb-16">
+      <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center px-4 pt-24 pb-12 text-center sm:px-6 sm:pt-28 sm:pb-14 lg:px-8 lg:pt-32 lg:pb-16">
         <Reveal>
           <div className="mx-auto max-w-3xl">
             {/* Section Eyebrow Label */}

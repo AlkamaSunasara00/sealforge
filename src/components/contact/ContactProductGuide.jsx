@@ -1,135 +1,288 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import Image from "next/image";
 import Button from "@/components/common/Button";
 import Reveal from "@/components/about/Reveal";
-import { Disc, Activity, Anchor, Check } from "lucide-react";
+import { Activity, Anchor, ArrowRight, Check, Disc } from "lucide-react";
+import mechanicalSealsImg from "@/assets/mechenical-seals-main.webp";
+import pumpsImg from "@/assets/pumps-main.webp";
+import cutlassBearingImg from "@/assets/cutlass-bearing-main.webp";
+
+const divisions = [
+  {
+    id: "01",
+    family: "Division 01",
+    title: "Mechanical Seals",
+    tag: "EN 12756 Standards",
+    Icon: Disc,
+    image: mechanicalSealsImg,
+    imageAlt: "SealForge Precision Mechanical Seal",
+    summary: "Balanced, unbalanced, PTFE bellows & OEM replacement seals",
+    desc: "Sealing solutions for pumps and rotating equipment across demanding chemical, boiler feed, water, and severe process duties.",
+    metrics: [
+      { label: "Series", value: "7 Series (SF-B to SF-G)" },
+      { label: "Pressure / Temp", value: "Up to 25 bar · -20°C to +200°C" },
+    ],
+    features: [
+      "SSiC, Carbon, Tungsten Carbide & PTFE bellows faces",
+      "Direct Grundfos (HQQE, BQQE) and MG1 / John Crane interchange",
+      "Custom shaft sizes & non-standard gland retrofits",
+    ],
+    link: "/products#mechanical-seals",
+    buttonText: "Explore Mechanical Seals",
+  },
+  {
+    id: "02",
+    family: "Division 02",
+    title: "Industrial Pumps",
+    tag: "ISO 5199 / ANSI B73.1",
+    Icon: Activity,
+    image: pumpsImg,
+    imageAlt: "SealForge Industrial Overhung Centrifugal Pump",
+    summary: "Metallic, solid polymer & fluoropolymer-lined overhung pumps",
+    desc: "Non-API overhung centrifugal pumps engineered for aggressive acids, corrosive chemicals, industrial water, and abrasive slurries.",
+    metrics: [
+      { label: "Capacity / Head", value: "Up to 600 m³/hr · 160 m head" },
+      { label: "Wetted Builds", value: "316SS, Hastelloy, PP, PVDF, PFA" },
+    ],
+    features: [
+      "Open, semi-open & closed impellers in metallic & polymer builds",
+      "Heavy-duty fluoropolymer-lined (PVDF / FEP / PFA) up to 230°C",
+      "Built for zero-leakage mechanical seal compatibility",
+    ],
+    link: "/products#industrial-pumps",
+    buttonText: "Explore Industrial Pumps",
+  },
+  {
+    id: "03",
+    family: "Division 03",
+    title: "Cutlass Bearings",
+    tag: "Water-Lubricated",
+    Icon: Anchor,
+    image: cutlassBearingImg,
+    imageAlt: "SealForge Water-Lubricated Cutlass Bearing",
+    summary: "Fluted rubber sleeve & flanged bearings (25 mm – 400 mm)",
+    desc: "Water-lubricated sleeve bearings for marine propulsion, stern tubes, vertical turbine pumps, hydro turbines, and dredging.",
+    metrics: [
+      { label: "Shaft Range", value: "25 mm – 400 mm + custom" },
+      { label: "Shell Options", value: "Naval Brass, Bronze, SS, Composite" },
+    ],
+    features: [
+      "Resilient fluted, spiral, circular & polygon elastomer profiles",
+      "Zero oil leakage with continuous hydrodynamic debris flushing",
+      "Custom outer diameters, lengths & flanged configurations",
+    ],
+    link: "/products#cutlass-bearings",
+    buttonText: "Explore Cutlass Bearings",
+  },
+];
 
 export default function ContactProductGuide() {
-  const products = [
-    {
-      id: "01",
-      family: "Product Division 01",
-      title: "MECHANICAL SEALS",
-      tag: "EN 12756 STANDARDS",
-      desc: "Sealing solutions for pumps and rotating equipment across demanding chemical, water and process duties.",
-      features: [
-        "7 Series: SF-B, SF-U, SF-P, SF-S, SF-T, SF-MJ, SF-G",
-        "Balanced designs up to 25 bar; temps from -20°C to +200°C",
-        "SSiC, Carbon, Tungsten Carbide & PTFE bellows faces",
-        "Direct Grundfos (HQQE, BQQE) and MG1/JC interchange"
-      ],
-      link: "/products#mechanical-seals",
-      buttonText: "Explore Mechanical Seals",
-      variant: "primary"
-    },
-    {
-      id: "02",
-      family: "Product Division 02",
-      title: "INDUSTRIAL PUMPS",
-      tag: "ISO 5199 / ANSI B73.1",
-      desc: "Non-API overhung centrifugal pumps engineered for corrosive chemicals, industrial water and severe slurries.",
-      features: [
-        "Open, semi-open & closed impellers in CS, 316SS & Hastelloy",
-        "Solid polymer moulded wet-ends in PP, GRPP & UHMWPE",
-        "Heavy-duty polymer lined (PVDF / FEP / PFA) up to 230°C",
-        "Flows up to 600 m³/hr, heads to 160 m, pressures to 21 bar"
-      ],
-      link: "/products#industrial-pumps",
-      buttonText: "Explore Industrial Pumps",
-      variant: "primary"
-    },
-    {
-      id: "03",
-      family: "Product Division 03",
-      title: "CUTLASS BEARINGS",
-      tag: "WATER-LUBRICATED",
-      desc: "Water-lubricated sleeve bearings for marine propulsion, stern tubes, vertical turbine pumps and dredging.",
-      features: [
-        "Naval brass, bronze, stainless steel & non-metallic shells",
-        "Resilient fluted, spiral, circular & polygon rubber profiles",
-        "Shaft diameters from 25 mm to 400 mm + custom sizes",
-        "Zero oil leakage, low friction, continuous debris flushing"
-      ],
-      link: "/products#cutlass-bearings",
-      buttonText: "Explore Cutlass Bearings",
-      variant: "primary"
-    }
-  ];
+  const [activeId, setActiveId] = useState(divisions[0].id);
+  const active = divisions.find((d) => d.id === activeId) || divisions[0];
+  const ActiveIcon = active.Icon;
 
   return (
-    <section className="relative py-12 sm:py-16 lg:py-20 bg-white border-b border-steel-200/80 overflow-hidden">
-      {/* Background ambient radial glow */}
+    <section className="relative overflow-hidden border-b border-slate-200 bg-white py-14 sm:py-18 lg:py-22">
       <div
-        className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 h-[450px] w-[450px] bg-[radial-gradient(ellipse_at_center,rgba(212,153,56,0.06),transparent_70%)]"
+        className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 h-[480px] w-[480px] bg-[radial-gradient(ellipse_at_center,rgba(37,54,100,0.05),transparent_70%)]"
         aria-hidden="true"
       />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
         {/* Section Header */}
-        <Reveal className="max-w-3xl space-y-4">
-          <div className="inline-flex items-center gap-2 text-xs font-mono font-bold tracking-wider uppercase text-brand-700">
-            <span className="w-1.5 h-1.5 rounded-full bg-brand-700" />
-            <span>NOT SURE WHAT YOU NEED?</span>
+        <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="max-w-2xl space-y-3">
+            <div className="inline-flex items-center gap-2 text-xs font-mono font-bold tracking-widest uppercase text-bronze-600">
+              <span className="w-1.5 h-1.5 rounded-full bg-bronze-600" />
+              <span>Not Sure What You Need?</span>
+            </div>
+
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-brand-950 leading-[1.1]">
+              That&apos;s okay.{" "}
+              <span className="text-bronze-600">Pick a starting point.</span>
+            </h2>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-brand-900 leading-tight">
-            That&apos;s okay.
-          </h2>
-
-          <p className="text-base sm:text-lg text-steel-600 leading-relaxed font-normal">
-            You don&apos;t need to have the complete specification before contacting us. Share whatever information you have, and our team can help you determine the right direction across our three core product lines.
+          <p className="max-w-md text-sm sm:text-base text-slate-600 leading-relaxed">
+            You don&apos;t need complete specs before reaching out. Preview our
+            three engineering divisions below or jump straight to the enquiry
+            form.
           </p>
         </Reveal>
 
-        {/* 3 Modern Product Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {products.map((p, idx) => (
-            <Reveal key={p.id} delay={idx * 100} className="h-full">
-              <div className="h-full bg-steel-50/70 border border-steel-200/90 hover:border-brand-700/80 rounded-3xl p-8 flex flex-col justify-between space-y-8 transition-all duration-300 shadow-xs hover:shadow-lg hover:shadow-brand-950/5 group">
-                <div className="space-y-6">
-                  {/* Top Header & Tag */}
-                  <div className="flex items-center justify-between pb-4 border-b border-steel-200/60">
-                    <span className="text-xs font-mono font-bold text-bronze-600 uppercase tracking-widest">
-                      {p.family}
-                    </span>
-                    <span className="text-[11px] font-mono text-steel-400">
-                      // {p.tag}
-                    </span>
+        {/* Interactive Split Showcase */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+          {/* Left: Interactive Division Selector Cards */}
+          <div className="lg:col-span-5 flex flex-col justify-between gap-3.5">
+            <div className="space-y-3.5" role="tablist" aria-label="SealForge product divisions">
+              {divisions.map((div) => {
+                const isSelected = div.id === activeId;
+                const Icon = div.Icon;
+                return (
+                  <button
+                    key={div.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setActiveId(div.id)}
+                    className={`group relative w-full text-left rounded-2xl border p-5 transition-all duration-250 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#253664] ${
+                      isSelected
+                        ? "border-[#253664] bg-[#253664] text-white shadow-[0_16px_36px_-16px_rgba(37,54,100,0.55)]"
+                        : "border-slate-200/90 bg-slate-50/70 text-brand-950 hover:border-[#253664]/40 hover:bg-white"
+                    }`}
+                  >
+                    <div className="flex items-start gap-4">
+                      <span
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                          isSelected
+                            ? "bg-white/12 text-bronze-300"
+                            : "bg-white border border-slate-200/90 text-[#253664] group-hover:border-[#253664]/30"
+                        }`}
+                      >
+                        <Icon className="h-5 w-5" strokeWidth={1.8} />
+                      </span>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`font-mono text-[10px] font-bold uppercase tracking-widest ${
+                              isSelected ? "text-bronze-300" : "text-bronze-700"
+                            }`}
+                          >
+                            {div.family} · {div.tag}
+                          </span>
+                          <ArrowRight
+                            aria-hidden="true"
+                            className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+                              isSelected
+                                ? "text-bronze-300 translate-x-0.5"
+                                : "text-slate-400 group-hover:text-[#253664] group-hover:translate-x-0.5"
+                            }`}
+                          />
+                        </div>
+
+                        <h3 className="mt-1 text-lg font-bold tracking-tight">
+                          {div.title}
+                        </h3>
+
+                        <p
+                          className={`mt-1 text-xs sm:text-sm leading-relaxed ${
+                            isSelected ? "text-steel-200" : "text-slate-600"
+                          }`}
+                        >
+                          {div.summary}
+                        </p>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Bottom Prompt to Jump to Form */}
+            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 px-5 py-3.5 flex items-center justify-between gap-3">
+              <span className="text-xs sm:text-sm font-medium text-slate-600">
+                Have a part number or pump model?
+              </span>
+              <a
+                href="#conversation"
+                className="shrink-0 font-mono text-xs font-bold uppercase tracking-wider text-[#253664] hover:text-bronze-700 underline decoration-bronze-500 underline-offset-4 transition-colors"
+              >
+                Ask an engineer
+              </a>
+            </div>
+          </div>
+
+          {/* Right: Live Dark-Navy Technical Showcase Panel */}
+          <div className="lg:col-span-7">
+            <div
+              key={active.id}
+              role="tabpanel"
+              className="relative isolate flex h-full flex-col justify-between overflow-hidden rounded-3xl bg-brand-950 p-6 sm:p-8 lg:p-10 text-white shadow-[0_24px_60px_-24px_rgba(10,17,34,0.45)]"
+            >
+              <div
+                aria-hidden="true"
+                className="bg-grid-pattern absolute inset-0 -z-10 opacity-[0.07]"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-16 -top-16 -z-10 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(182,129,42,0.22)_0%,rgba(37,54,100,0.2)_45%,transparent_72%)] blur-2xl"
+              />
+
+              {/* Top: Division Info + Cutout Product Visual */}
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+                <div className="sm:col-span-7 space-y-3">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-bronze-300">
+                    <ActiveIcon className="h-3.5 w-3.5" />
+                    <span>{active.tag}</span>
                   </div>
 
-                  {/* Title & Description */}
-                  <div className="space-y-3">
-                    <h3 className="text-xl sm:text-2xl font-bold text-brand-950 tracking-tight">
-                      {p.title}
-                    </h3>
-                    <p className="text-sm text-steel-600 leading-relaxed">
-                      {p.desc}
-                    </p>
-                  </div>
+                  <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                    {active.title}
+                  </h3>
 
-                  {/* Feature Highlights */}
-                  <ul className="space-y-2.5 pt-2">
-                    {p.features.map((feat, fIdx) => (
-                      <li key={fIdx} className="flex items-start gap-2.5 text-xs text-steel-700">
-                        <span className="mt-0.5 w-4 h-4 rounded-full bg-brand-950/5 text-brand-700 flex items-center justify-center shrink-0">
-                          <Check className="w-2.5 h-2.5 stroke-[3]" />
-                        </span>
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <p className="text-sm leading-relaxed text-steel-200">
+                    {active.desc}
+                  </p>
                 </div>
 
-                {/* Card Action Button */}
-                <div className="pt-6 border-t border-steel-200/70">
-                  <Button variant={p.variant} href={p.link}>
-                    {p.buttonText}
-                  </Button>
+                <div className="sm:col-span-5 relative h-44 sm:h-48 w-full flex items-center justify-center">
+                  <Image
+                    src={active.image}
+                    alt={active.imageAlt}
+                    fill
+                    sizes="(max-width: 640px) 80vw, 280px"
+                    className="object-contain drop-shadow-[0_18px_32px_rgba(0,0,0,0.75)]"
+                  />
                 </div>
               </div>
-            </Reveal>
-          ))}
+
+              {/* Middle: 2-Column Key Metrics + Feature Checklist */}
+              <div className="mt-6 space-y-5 border-t border-white/10 pt-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {active.metrics.map((metric) => (
+                    <div
+                      key={metric.label}
+                      className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3"
+                    >
+                      <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-bronze-300">
+                        {metric.label}
+                      </span>
+                      <span className="mt-1 block text-xs sm:text-sm font-semibold text-white">
+                        {metric.value}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <ul className="space-y-2.5">
+                  {active.features.map((feat) => (
+                    <li
+                      key={feat}
+                      className="flex items-start gap-2.5 text-xs sm:text-sm text-steel-200"
+                    >
+                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-bronze-500/20 text-bronze-300">
+                        <Check className="h-2.5 w-2.5 stroke-[3]" />
+                      </span>
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Bottom Actions */}
+              <div className="mt-7 flex flex-wrap items-center gap-3.5 border-t border-white/10 pt-6">
+                <Button variant="primary" href={active.link}>
+                  {active.buttonText}
+                </Button>
+                <Button variant="white" href="#conversation">
+                  Enquire About {active.title}
+                </Button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

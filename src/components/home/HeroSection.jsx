@@ -58,6 +58,7 @@ export default function HeroSection() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [exitingIndex, setExitingIndex] = useState(null);
   const [isEntering, setIsEntering] = useState(false);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const parallaxRef = useRef(null);
@@ -70,6 +71,18 @@ export default function HeroSection() {
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    let f1;
+    let f2;
+    f1 = requestAnimationFrame(() => {
+      f2 = requestAnimationFrame(() => setHasLoaded(true));
+    });
+    return () => {
+      if (f1) cancelAnimationFrame(f1);
+      if (f2) cancelAnimationFrame(f2);
+    };
   }, []);
 
   useEffect(() => {
@@ -165,10 +178,10 @@ export default function HeroSection() {
 
   const getEnterLineStyle = (idx) => {
     if (prefersReducedMotion) return {};
-    if (isEntering) {
+    if (!hasLoaded || isEntering) {
       return {
         opacity: 0,
-        transform: "translate3d(0, 16px, 0)",
+        transform: "translate3d(0, 18px, 0)",
         filter: "blur(6px)",
         transition: "none",
       };
@@ -178,7 +191,7 @@ export default function HeroSection() {
       transform: "translate3d(0, 0, 0)",
       filter: "blur(0px)",
       transitionProperty: "opacity, transform, filter",
-      transitionDuration: "600ms",
+      transitionDuration: "650ms",
       transitionTimingFunction: EASE_OUT,
       transitionDelay: `${90 + idx * 80}ms`,
     };
@@ -186,7 +199,7 @@ export default function HeroSection() {
 
   const getEnterBlockStyle = (delayMs) => {
     if (prefersReducedMotion) return {};
-    if (isEntering) {
+    if (!hasLoaded || isEntering) {
       return {
         opacity: 0,
         transform: "translate3d(0, 14px, 0)",
@@ -199,7 +212,7 @@ export default function HeroSection() {
       transform: "translate3d(0, 0, 0)",
       filter: "blur(0px)",
       transitionProperty: "opacity, transform, filter",
-      transitionDuration: "600ms",
+      transitionDuration: "650ms",
       transitionTimingFunction: EASE_OUT,
       transitionDelay: `${delayMs}ms`,
     };
@@ -235,12 +248,33 @@ export default function HeroSection() {
       };
     }
 
+    if (!hasLoaded) {
+      if (isFeatured) {
+        return {
+          opacity: 0,
+          transform: "translate3d(-18px, 12px, 0) scale(0.82)",
+          filter: "blur(8px)",
+          zIndex: 20,
+          transition: "none",
+        };
+      }
+      return {
+        opacity: 0,
+        transform: previewTransform,
+        zIndex: isPreview ? 15 : 5,
+        transition: "none",
+      };
+    }
+
     if (isFeatured) {
       return {
         opacity: 1,
         transform: featuredTransform,
+        filter: "blur(0px)",
         zIndex: 20,
-        transition: `transform ${TRANSITION_MS}ms ${EASE_IN_OUT}, opacity ${TRANSITION_MS}ms ${EASE_IN_OUT}`,
+        transition: isTransitioning
+          ? `transform ${TRANSITION_MS}ms ${EASE_IN_OUT}, opacity ${TRANSITION_MS}ms ${EASE_IN_OUT}`
+          : `transform 850ms ${EASE_OUT} 120ms, opacity 750ms ${EASE_OUT} 120ms, filter 750ms ${EASE_OUT} 120ms`,
       };
     }
 
@@ -260,7 +294,7 @@ export default function HeroSection() {
         zIndex: 15,
         transition: isTransitioning
           ? "opacity 320ms ease-in-out 430ms"
-          : "opacity 240ms ease-in-out",
+          : `opacity 500ms ${EASE_OUT} 420ms`,
       };
     }
 
@@ -277,7 +311,7 @@ export default function HeroSection() {
       ref={sectionRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative isolate min-h-[calc(100svh-84px)] sm:min-h-[calc(100svh-88px)] flex items-center overflow-hidden bg-[#070d1c] text-white"
+      className="relative isolate min-h-[100svh] flex items-center overflow-hidden bg-[#070d1c] text-white"
     >
       {/* Clean Static Engineering Backdrop */}
       <div className="absolute inset-0 -z-20 overflow-hidden pointer-events-none" aria-hidden="true">
@@ -288,7 +322,7 @@ export default function HeroSection() {
       </div>
 
       {/* Main Hero Container */}
-      <div className="relative mx-auto w-full max-w-7xl px-4 pt-5 pb-12 sm:px-6 sm:pt-6 sm:pb-16 lg:px-8 lg:pt-6 lg:pb-20">
+      <div className="relative mx-auto w-full max-w-7xl px-4 pt-20 pb-12 sm:px-6 sm:pt-24 sm:pb-16 lg:px-8 lg:pt-24 lg:pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
           {/* Left Column: Wider Text Column */}
           <div className="lg:col-span-6 xl:col-span-6 z-10 relative">

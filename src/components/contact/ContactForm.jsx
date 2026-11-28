@@ -1,705 +1,825 @@
 "use client";
 
-import React, { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
-  Send,
-  UploadCloud,
-  CheckCircle2,
-  FileText,
-  X,
-  AlertCircle,
-  Clock,
-  ShieldCheck,
-  Cpu,
-  Layers,
-  Sparkles,
-  Phone,
-  SlidersHorizontal,
+  Check,
   ChevronDown,
-  ChevronUp
+  Clock,
+  Disc,
+  Droplets,
+  Phone,
+  RotateCcw,
+  ShieldCheck,
+  SlidersHorizontal,
+  Wrench,
 } from "lucide-react";
 import Button from "@/components/common/Button";
 import Reveal from "@/components/about/Reveal";
 import { companyInfo } from "@/data/company";
+import {
+  ENQUIRY_TYPES,
+  EQUIPMENT_FIELDS,
+  EXISTING_SEAL_FIELDS,
+  FLUID_FIELDS,
+  NATURE_OPTIONS,
+  OTHER_FIELDS,
+  SPECIAL_FEATURES,
+} from "@/lib/enquirySchema";
 
-const enquiryTypes = [
-  "Mechanical Seals (SF Series)",
-  "Industrial Pumps (Metallic / Polymer)",
-  "Cutlass Bearings (Water-Lubricated)",
-  "Grundfos Pump Seal Replacement",
-  "Application Engineering / Custom",
-  "General Commercial Enquiry"
+const DRAFT_STORAGE_KEY = "sealforge_enquiry_draft_v1";
+const DEFAULT_CATEGORY = ENQUIRY_TYPES[0];
+const DEFAULT_NATURE = "Direct Replacement / Cross-Reference";
+
+const datasheetTabs = [
+  { id: "equipment", label: "Equipment", Icon: Wrench },
+  { id: "seal", label: "Existing Seal", Icon: Disc },
+  { id: "fluid", label: "Fluid & Duty", Icon: Droplets },
+  { id: "other", label: "Other & Features", Icon: SlidersHorizontal },
 ];
 
-const natureOptions = [
-  "New Project / Equipment Sizing",
-  "Direct Replacement / Cross-Reference",
-  "Frequent Failure Troubleshooting",
-  "Bulk OEM Supply / Annual Contract"
-];
+const controlClass =
+  "w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 text-sm text-brand-950 placeholder:text-slate-400 transition-all duration-200 hover:border-slate-300 focus:border-[#253664] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#253664]/12 motion-reduce:transition-none";
+const labelClass = "block text-xs font-semibold tracking-tight text-slate-700";
 
-export default function ContactForm() {
-  const [formData, setFormData] = useState({
-    // Part 1: Contact Information
-    fullName: "",
-    companyName: "",
-    workEmail: "",
-    phoneNumber: "",
-    location: "",
-
-    // Part 2: Enquiry Type & Nature
-    enquiryType: "Mechanical Seals (SF Series)",
-    nature: "Direct Replacement / Cross-Reference",
-
-    // Part 3: Datasheet Operating Parameters (Page 5 Catalogue)
-    equipment: "",
-    fluidName: "",
-    temperature: "",
-    pressure: "",
-    shaftDiameter: "",
-    shaftSpeed: "",
-    concentration: "",
-    solidsContent: "",
-
-    // Part 4: Specific Engineering Checkboxes
-    hardFaces: false,
-    chemicalPtfeFfkm: false,
-    coolingJacket: false,
-    polymerWetted: false,
-    flangedShell: false,
-
-    // Part 5: Narrative & Files
-    message: ""
-  });
-
-  const [showAdvancedDatasheet, setShowAdvancedDatasheet] = useState(false);
-  const [attachedFile, setAttachedFile] = useState(null);
-  const [submitted, setSubmitted] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-  const handleInputChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: type === "checkbox" ? checked : value
-    }));
-  };
-
-  const handleFileChange = (e) => {
-    if (e.target.files && e.target.files[0]) {
-      setAttachedFile(e.target.files[0]);
-    }
-  };
-
-  const removeFile = () => {
-    setAttachedFile(null);
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setLoading(true);
-
-    // Simulate reliable RFQ processing
-    setTimeout(() => {
-      setLoading(false);
-      setSubmitted(true);
-    }, 700);
-  };
+function Field({ label, required, children }) {
+  const id = useId();
 
   return (
-    <section id="conversation" className="relative py-12 sm:py-16 lg:py-20 bg-steel-50 border-b border-steel-200/80">
-      {/* Background ambient lighting */}
-      <div
-        className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 h-[500px] w-full max-w-7xl bg-[radial-gradient(ellipse_at_top,rgba(91,121,195,0.08),transparent_70%)]"
-        aria-hidden="true"
-      />
+    <div className="min-w-0 space-y-1.5">
+      <label htmlFor={id} className={labelClass}>
+        {label}
+        {required && <span aria-hidden="true" className="ml-1 text-bronze-600">*</span>}
+      </label>
+      {children(id)}
+    </div>
+  );
+}
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
-        {/* Section Header */}
-        <Reveal className="max-w-3xl mx-auto text-center space-y-4">
-          <div className="inline-flex items-center gap-2 text-xs font-mono font-bold tracking-wider uppercase text-brand-700">
-            <span className="w-1.5 h-1.5 rounded-full bg-brand-700" />
-            <span>START A CONVERSATION // RFQ DATASHEET</span>
-          </div>
+function TextField({ label, required, ...props }) {
+  return (
+    <Field label={label} required={required}>
+      {(id) => (
+        <input
+          id={id}
+          type="text"
+          {...props}
+          required={required}
+          className={`${controlClass} h-11`}
+        />
+      )}
+    </Field>
+  );
+}
 
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-brand-900 leading-tight">
-            Tell us about your application.
-          </h2>
+function SelectField({ name, label, options, defaultValue, required }) {
+  return (
+    <Field label={label} required={required}>
+      {(id) => (
+        <div className="relative">
+          <select
+            id={id}
+            name={name}
+            defaultValue={defaultValue}
+            required={required}
+            className={`${controlClass} h-11 appearance-none py-2 pr-9 cursor-pointer`}
+          >
+            {options.map((option) => <option key={option}>{option}</option>)}
+          </select>
+          <ChevronDown
+            aria-hidden="true"
+            className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#253664]"
+          />
+        </div>
+      )}
+    </Field>
+  );
+}
 
-          <p className="text-base sm:text-lg text-steel-600 leading-relaxed font-normal">
-            Whether you need a mechanical seal recommendation, a non-API chemical pump, a custom cutlass bearing, or troubleshooting on an existing failure, submit your details below for engineering review.
-          </p>
-        </Reveal>
+function RenderFieldList({ fields }) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {fields.map((field) =>
+        field.type === "select" ? (
+          <SelectField
+            key={field.name}
+            name={field.name}
+            label={field.label}
+            options={field.options}
+            defaultValue={field.options[0]}
+          />
+        ) : (
+          <TextField key={field.name} {...field} />
+        )
+      )}
+    </div>
+  );
+}
 
-        {/* Form Container (Split: Left Technical Assurances, Right Form Console) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column: Engineering Protocol & Expectations */}
-          <Reveal delay={100} className="lg:col-span-4 space-y-6">
-            <div className="bg-white border border-steel-200/90 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
-              <div className="space-y-1">
-                <span className="text-[11px] font-mono font-bold text-bronze-600 uppercase tracking-widest block">
-                  TECHNICAL CONSULTATION
-                </span>
-                <h3 className="text-xl font-bold text-brand-950">
-                  What to Expect
-                </h3>
-                <p className="text-xs text-steel-500 leading-relaxed pt-1">
-                  When you submit a technical enquiry or RFQ to SealForge:
+function serializeFormPayload(formElement) {
+  const formData = new FormData(formElement);
+  const payload = {};
+
+  for (const [key, value] of formData.entries()) {
+    payload[key] = typeof value === "string" ? value : "";
+  }
+
+  for (const [flagKey] of SPECIAL_FEATURES) {
+    payload[flagKey] = formData.has(flagKey);
+  }
+
+  return payload;
+}
+
+function hasDraftData(payload, category) {
+  if (category && category !== DEFAULT_CATEGORY) return true;
+
+  for (const [flagKey] of SPECIAL_FEATURES) {
+    if (payload[flagKey]) return true;
+  }
+
+  for (const [key, value] of Object.entries(payload)) {
+    if (key === "enquiryType" || typeof value !== "string") continue;
+    const trimmed = value.trim();
+    if (!trimmed) continue;
+    if (key === "nature" && trimmed === DEFAULT_NATURE) continue;
+    if (trimmed === "Not Specified") continue;
+    return true;
+  }
+
+  return false;
+}
+
+function clearSavedDraft() {
+  try {
+    window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+  } catch {
+    // Ignore storage access errors in restricted browsing modes.
+  }
+}
+
+function saveDraftToStorage(formEl, { selectedCategory, showDatasheet, activeTab }) {
+  if (!formEl) return;
+
+  const payload = serializeFormPayload(formEl);
+  payload.enquiryType = selectedCategory;
+
+  if (!hasDraftData(payload, selectedCategory)) {
+    clearSavedDraft();
+    return;
+  }
+
+  try {
+    window.localStorage.setItem(
+      DRAFT_STORAGE_KEY,
+      JSON.stringify({
+        fields: payload,
+        ui: { selectedCategory, showDatasheet, activeTab },
+      }),
+    );
+  } catch {
+    // Ignore quota or storage errors cleanly.
+  }
+}
+
+export default function ContactForm() {
+  const formRef = useRef(null);
+  const cardRef = useRef(null);
+  const operatingId = useId();
+  const [selectedCategory, setSelectedCategory] = useState(DEFAULT_CATEGORY);
+  const [showDatasheet, setShowDatasheet] = useState(false);
+  const [activeTab, setActiveTab] = useState("equipment");
+  const [draftRestored, setDraftRestored] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [statusMessage, setStatusMessage] = useState("");
+  const [statusType, setStatusType] = useState("idle"); // "idle" | "success" | "error"
+  const [submittedSummary, setSubmittedSummary] = useState(null);
+
+  // Restore half-filled draft from localStorage on mount if available.
+  useEffect(() => {
+    let frameId;
+    try {
+      const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
+      if (!raw) return undefined;
+
+      const parsed = JSON.parse(raw);
+      const fields = parsed?.fields;
+      const ui = parsed?.ui;
+      if (!fields || typeof fields !== "object") return undefined;
+
+      const formEl = formRef.current;
+      if (!formEl) return undefined;
+
+      if (!hasDraftData(fields, ui?.selectedCategory)) {
+        clearSavedDraft();
+        return undefined;
+      }
+
+      const flagSet = new Set(SPECIAL_FEATURES.map(([key]) => key));
+
+      for (const [name, value] of Object.entries(fields)) {
+        if (name === "enquiryType") continue;
+        const control = formEl.elements.namedItem(name);
+        if (!control || typeof control === "string") continue;
+        if (flagSet.has(name) && "checked" in control) {
+          control.checked = Boolean(value);
+        } else if ("value" in control && typeof value === "string") {
+          control.value = value;
+        }
+      }
+
+      frameId = window.requestAnimationFrame(() => {
+        if (ui?.selectedCategory && ENQUIRY_TYPES.includes(ui.selectedCategory)) {
+          setSelectedCategory(ui.selectedCategory);
+        }
+        if (typeof ui?.showDatasheet === "boolean") {
+          setShowDatasheet(ui.showDatasheet);
+        }
+        if (ui?.activeTab && datasheetTabs.some((t) => t.id === ui.activeTab)) {
+          setActiveTab(ui.activeTab);
+        }
+        setDraftRestored(true);
+      });
+    } catch {
+      clearSavedDraft();
+    }
+
+    return () => {
+      if (frameId) window.cancelAnimationFrame(frameId);
+    };
+  }, []);
+
+  // Scroll smoothly to the confirmation card after it mounts so it never hides above the viewport.
+  useEffect(() => {
+    if (statusType !== "success" || !submittedSummary || !cardRef.current) {
+      return undefined;
+    }
+
+    const frameId = window.requestAnimationFrame(() => {
+      if (!cardRef.current) return;
+      const top =
+        cardRef.current.getBoundingClientRect().top + window.scrollY - 92;
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, [statusType, submittedSummary]);
+
+  function persistDraft(overrides = {}) {
+    saveDraftToStorage(formRef.current, {
+      selectedCategory: overrides.selectedCategory ?? selectedCategory,
+      showDatasheet: overrides.showDatasheet ?? showDatasheet,
+      activeTab: overrides.activeTab ?? activeTab,
+    });
+  }
+
+  function handleCategoryChange(cat) {
+    setSelectedCategory(cat);
+    if (statusType !== "idle") {
+      setStatusMessage("");
+      setStatusType("idle");
+    }
+    persistDraft({ selectedCategory: cat });
+  }
+
+  function handleClearDraft() {
+    clearSavedDraft();
+    formRef.current?.reset();
+    setSelectedCategory(DEFAULT_CATEGORY);
+    setShowDatasheet(false);
+    setActiveTab("equipment");
+    setDraftRestored(false);
+    setStatusMessage("");
+    setStatusType("idle");
+  }
+
+  function handleSendAnother() {
+    setSubmittedSummary(null);
+    setStatusMessage("");
+    setStatusType("idle");
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (isSubmitting) return;
+
+    const formElement = event.currentTarget;
+    setIsSubmitting(true);
+    setStatusMessage("");
+    setStatusType("idle");
+
+    try {
+      const payload = serializeFormPayload(formElement);
+
+      const response = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.ok) {
+        throw new Error(result.error || "Could not send your enquiry. Please try again.");
+      }
+
+      // Clear saved draft on confirmed send so submitted data is never kept in localStorage.
+      clearSavedDraft();
+      formElement.reset();
+      setSelectedCategory(DEFAULT_CATEGORY);
+      setShowDatasheet(false);
+      setActiveTab("equipment");
+      setDraftRestored(false);
+
+      setSubmittedSummary({
+        fullName: payload.fullName,
+        companyName: payload.companyName,
+        workEmail: payload.workEmail,
+        enquiryType: payload.enquiryType,
+        enquiryNo: payload.enquiryNo || "",
+      });
+      setStatusType("success");
+      setStatusMessage(
+        "Enquiry sent to the SealForge technical desk. An engineer will respond within 24 business hours.",
+      );
+    } catch (error) {
+      setStatusType("error");
+      setStatusMessage(error?.message || "Something went wrong. Your details have been preserved.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <section
+      id="conversation"
+      aria-labelledby="contact-form-title"
+      className="scroll-mt-24 border-b border-slate-200 bg-slate-50/70 py-14 sm:py-18 lg:py-22"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Left Sticky Engineering Brief Panel */}
+          <aside className="lg:col-span-4 lg:sticky lg:top-[84px] lg:self-start space-y-5">
+            <Reveal>
+              <div className="relative isolate overflow-hidden rounded-3xl bg-brand-950 p-6 sm:p-8 text-white shadow-[0_24px_60px_-24px_rgba(10,17,34,0.45)]">
+                <div
+                  aria-hidden="true"
+                  className="bg-grid-pattern absolute inset-0 -z-10 opacity-[0.07]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-20 -top-20 -z-10 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(182,129,42,0.24)_0%,transparent_70%)] blur-2xl"
+                />
+
+                <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold tracking-widest uppercase text-bronze-300 mb-3">
+                  <span className="w-1.5 h-1.5 rounded-full bg-bronze-400" />
+                  <span>Seal Selection &amp; Enquiry</span>
+                </div>
+
+                <h2
+                  id="contact-form-title"
+                  className="text-2xl sm:text-3xl font-bold tracking-tight leading-tight"
+                >
+                  Tell us about your{" "}
+                  <span className="text-bronze-400">application.</span>
+                </h2>
+
+                <p className="mt-3 text-sm leading-relaxed text-steel-200">
+                  Share your equipment, fluid, or replacement seal details. Fill in
+                  as much as you have—our application engineers handle the rest.
                 </p>
-              </div>
 
-              {/* Protocol Commitments */}
-              <div className="space-y-4 pt-2 border-t border-steel-100">
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-steel-100 text-brand-700 flex items-center justify-center shrink-0 mt-0.5">
-                    <Cpu className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold font-mono text-brand-950 uppercase">
-                      Application-Led Review
-                    </h4>
-                    <p className="text-[12px] text-steel-600 leading-relaxed mt-0.5">
-                      Reviewed directly by rotating equipment engineers in Mumbai, not sales reps.
-                    </p>
-                  </div>
+                {/* 3-Step Roadmap */}
+                <div className="mt-6 space-y-2.5 border-t border-white/10 pt-5">
+                  {[
+                    { step: "01", title: "Enquiry & Application", sub: "Category, remarks & reference" },
+                    { step: "02", title: "Technical Datasheet", sub: "Optional equipment, seal & fluid specs" },
+                    { step: "03", title: "Purchaser Details", sub: "Contact person & plant location" },
+                  ].map((item) => (
+                    <div
+                      key={item.step}
+                      className="flex items-start gap-3 rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-2.5"
+                    >
+                      <span className="mt-0.5 inline-flex h-5 w-6 shrink-0 items-center justify-center rounded-md bg-bronze-500/20 font-mono text-[10px] font-bold text-bronze-300">
+                        {item.step}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-white">{item.title}</p>
+                        <p className="text-[11px] text-steel-300">{item.sub}</p>
+                      </div>
+                    </div>
+                  ))}
                 </div>
 
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-steel-100 text-brand-700 flex items-center justify-center shrink-0 mt-0.5">
-                    <Clock className="w-4 h-4" />
+                {/* Guarantees */}
+                <div className="mt-5 space-y-2 border-t border-white/10 pt-4 text-xs font-mono text-steel-200">
+                  <div className="flex items-center gap-2">
+                    <Clock aria-hidden="true" className="h-3.5 w-3.5 text-bronze-400 shrink-0" />
+                    <span>Response within 24 business hours</span>
                   </div>
-                  <div>
-                    <h4 className="text-xs font-bold font-mono text-brand-950 uppercase">
-                      4 to 24 Hours Response
-                    </h4>
-                    <p className="text-[12px] text-steel-600 leading-relaxed mt-0.5">
-                      Standard seal cross-references and cutlass bearing sizes quoted promptly.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-steel-100 text-brand-700 flex items-center justify-center shrink-0 mt-0.5">
-                    <ShieldCheck className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold font-mono text-brand-950 uppercase">
-                      Drawing Confidentiality
-                    </h4>
-                    <p className="text-[12px] text-steel-600 leading-relaxed mt-0.5">
-                      Uploaded pump cross-sections, drawings, and chemical compositions are held strictly confidential.
-                    </p>
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 text-bronze-400 shrink-0" />
+                    <span>Direct engineer review</span>
                   </div>
                 </div>
               </div>
+            </Reveal>
 
-              {/* Direct Engineering Desk Card */}
-              <div className="pt-4 border-t border-steel-100 rounded-2xl bg-steel-50/80 p-4 border border-steel-200/80 space-y-2">
-                <span className="text-[10px] font-mono font-bold text-steel-500 uppercase tracking-wider block">
-                  URGENT PLANT BREAKDOWN?
-                </span>
-                <p className="text-xs text-steel-600">
-                  Call our Mumbai engineering desk directly for immediate emergency seal or pump dispatch:
-                </p>
+            {/* Urgent Breakdown Support Card */}
+            <Reveal delay={80}>
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#253664] text-bronze-300">
+                    <Phone aria-hidden="true" className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500">
+                      Urgent Support
+                    </p>
+                    <a
+                      href={`tel:${companyInfo.phone.replace(/\s+/g, "")}`}
+                      className="text-sm font-bold text-brand-950 hover:text-[#253664] transition-colors"
+                    >
+                      {companyInfo.phoneDisplay}
+                    </a>
+                  </div>
+                </div>
                 <a
                   href={`tel:${companyInfo.phone.replace(/\s+/g, "")}`}
-                  className="inline-flex items-center gap-2 text-sm font-mono font-bold text-brand-900 hover:text-brand-700 pt-1"
+                  className="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-brand-950 hover:bg-[#253664] hover:border-[#253664] hover:text-white transition-colors"
                 >
-                  <Phone className="w-3.5 h-3.5 text-brand-700" />
-                  <span>{companyInfo.phoneDisplay}</span>
+                  Call
                 </a>
               </div>
-            </div>
-          </Reveal>
+            </Reveal>
+          </aside>
 
-          {/* Right Column: The RFQ Form Station */}
-          <Reveal delay={150} className="lg:col-span-8">
-            <div className="bg-white border border-steel-200/90 rounded-3xl p-6 sm:p-10 shadow-md shadow-brand-950/5">
-              {submitted ? (
-                /* Success State */
-                <div className="py-12 text-center space-y-6 max-w-lg mx-auto">
-                  <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto shadow-xs">
-                    <CheckCircle2 className="w-8 h-8" />
+          {/* Right Interactive Form / Confirmation Card */}
+          <div ref={cardRef} className="lg:col-span-8">
+            <Reveal delay={60}>
+              {statusType === "success" && submittedSummary ? (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white px-6 py-12 sm:px-10 sm:py-16 text-center shadow-[0_24px_60px_-24px_rgba(10,17,34,0.12)]"
+                >
+                  {/* Big Green Circle with Centered Tick Mark */}
+                  <div className="mx-auto flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-full bg-emerald-500 text-white ring-8 ring-emerald-100 shadow-[0_14px_34px_-10px_rgba(16,185,129,0.55)]">
+                    <Check aria-hidden="true" className="h-10 w-10 sm:h-12 sm:w-12 stroke-[2.75]" />
                   </div>
-                  <div className="space-y-2">
-                    <h3 className="text-2xl font-bold text-brand-950">
-                      Enquiry Successfully Received
+
+                  {/* Thank You Message */}
+                  <div className="mx-auto mt-7 max-w-lg space-y-2.5">
+                    <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-brand-950">
+                      Thank you, {submittedSummary.fullName}!
                     </h3>
-                    <p className="text-sm text-steel-600 leading-relaxed">
-                      Thank you, <strong className="text-brand-950">{formData.fullName}</strong>. Your engineering enquiry for <strong className="text-brand-950">{formData.enquiryType}</strong> has been logged with our Mumbai technical desk.
+                    <p className="text-sm sm:text-base leading-relaxed text-slate-600">
+                      Your technical enquiry for{" "}
+                      <strong className="font-semibold text-brand-950">
+                        {submittedSummary.enquiryType}
+                      </strong>{" "}
+                      has been submitted successfully. Our engineering team will
+                      respond within 24 business hours.
                     </p>
                   </div>
-                  <div className="p-4 rounded-xl bg-steel-50 border border-steel-200 text-xs font-mono text-steel-600 space-y-1">
-                    <div>Reference ID: SF-RFQ-{Math.floor(100000 + Math.random() * 900000)}</div>
-                    <div>Estimated Review Window: 4 to 24 business hours</div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSubmitted(false);
-                      setFormData({
-                        fullName: "",
-                        companyName: "",
-                        workEmail: "",
-                        phoneNumber: "",
-                        location: "",
-                        enquiryType: "Mechanical Seals (SF Series)",
-                        nature: "Direct Replacement / Cross-Reference",
-                        equipment: "",
-                        fluidName: "",
-                        temperature: "",
-                        pressure: "",
-                        shaftDiameter: "",
-                        shaftSpeed: "",
-                        concentration: "",
-                        solidsContent: "",
-                        hardFaces: false,
-                        chemicalPtfeFfkm: false,
-                        coolingJacket: false,
-                        polymerWetted: false,
-                        flangedShell: false,
-                        message: ""
-                      });
-                      setAttachedFile(null);
-                    }}
-                    className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-brand-700 hover:text-brand-950 underline underline-offset-4"
-                  >
-                    Submit Another Inquiry
-                  </button>
-                </div>
-              ) : (
-                /* Interactive Form Fields */
-                <form onSubmit={handleSubmit} className="space-y-8">
-                  {/* Step 1: Select Requirement / Enquiry Type */}
-                  <div className="space-y-3">
-                    <label className="block text-xs font-mono font-bold uppercase tracking-wider text-brand-900">
-                      1. Product Category <span className="text-rose-600">*</span>
-                    </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                      {enquiryTypes.map((type) => {
-                        const isSelected = formData.enquiryType === type;
-                        return (
-                          <button
-                            key={type}
-                            type="button"
-                            onClick={() =>
-                              setFormData((prev) => ({ ...prev, enquiryType: type }))
-                            }
-                            className={`px-3 py-2.5 rounded-xl text-xs font-mono font-semibold transition-all text-left flex items-center justify-between ${
-                              isSelected
-                                ? "bg-brand-950 text-white shadow-xs border border-brand-950"
-                                : "bg-steel-50 text-steel-700 hover:bg-steel-100 border border-steel-200/80"
-                            }`}
-                          >
-                            <span className="truncate">{type}</span>
-                            {isSelected && (
-                              <span className="w-1.5 h-1.5 rounded-full bg-bronze-400 shrink-0 ml-1.5" />
-                            )}
-                          </button>
-                        );
-                      })}
+
+                  {/* Compact Submission Infos */}
+                  <div className="mx-auto mt-7 max-w-md rounded-2xl border border-slate-200/80 bg-slate-50/80 px-5 py-4 text-left space-y-2.5 text-xs sm:text-sm">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        Company
+                      </span>
+                      <span className="font-semibold text-brand-950 text-right">
+                        {submittedSummary.companyName}
+                      </span>
                     </div>
-                  </div>
-
-                  {/* Nature of Enquiry */}
-                  <div className="space-y-2">
-                    <label className="block text-xs font-mono font-semibold text-steel-700">
-                      Enquiry Nature
-                    </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {natureOptions.map((opt) => (
-                        <label
-                          key={opt}
-                          className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-sans cursor-pointer border transition-colors ${
-                            formData.nature === opt
-                              ? "bg-brand-50/60 border-brand-700/60 text-brand-950 font-medium"
-                              : "bg-white border-steel-200 text-steel-600 hover:bg-steel-50"
-                          }`}
-                        >
-                          <input
-                            type="radio"
-                            name="nature"
-                            value={opt}
-                            checked={formData.nature === opt}
-                            onChange={handleInputChange}
-                            className="text-brand-700 focus:ring-brand-700 h-3.5 w-3.5"
-                          />
-                          <span>{opt}</span>
-                        </label>
-                      ))}
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        Reply-To
+                      </span>
+                      <span className="font-semibold text-brand-950 break-all text-right">
+                        {submittedSummary.workEmail}
+                      </span>
                     </div>
-                  </div>
-
-                  {/* Step 2: Your Details (4 Grid Inputs + Location) */}
-                  <div className="space-y-4 pt-4 border-t border-steel-100">
-                    <div className="text-xs font-mono font-bold text-steel-400 uppercase tracking-widest">
-                      // 2. YOUR DETAILS & CONTACT
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {/* Full Name */}
-                      <div className="space-y-1.5">
-                        <label className="block text-xs font-mono font-semibold text-steel-700">
-                          Full Name <span className="text-rose-600">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          name="fullName"
-                          required
-                          value={formData.fullName}
-                          onChange={handleInputChange}
-                          placeholder="e.g., Rajesh Sharma"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-steel-50/70 border border-steel-200 text-sm text-brand-950 placeholder-steel-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 transition-colors"
-                        />
-                      </div>
-
-                      {/* Company Name */}
-                      <div className="space-y-1.5">
-                        <label className="block text-xs font-mono font-semibold text-steel-700">
-                          Company / Plant Name <span className="text-rose-600">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          name="companyName"
-                          required
-                          value={formData.companyName}
-                          onChange={handleInputChange}
-                          placeholder="e.g., Apex Chemicals Pvt Ltd"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-steel-50/70 border border-steel-200 text-sm text-brand-950 placeholder-steel-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 transition-colors"
-                        />
-                      </div>
-
-                      {/* Work Email */}
-                      <div className="space-y-1.5">
-                        <label className="block text-xs font-mono font-semibold text-steel-700">
-                          Work Email <span className="text-rose-600">*</span>
-                        </label>
-                        <input
-                          type="email"
-                          name="workEmail"
-                          required
-                          value={formData.workEmail}
-                          onChange={handleInputChange}
-                          placeholder="engineering@company.com"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-steel-50/70 border border-steel-200 text-sm text-brand-950 placeholder-steel-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 transition-colors"
-                        />
-                      </div>
-
-                      {/* Phone Number */}
-                      <div className="space-y-1.5">
-                        <label className="block text-xs font-mono font-semibold text-steel-700">
-                          Phone / WhatsApp Number <span className="text-rose-600">*</span>
-                        </label>
-                        <input
-                          type="tel"
-                          name="phoneNumber"
-                          required
-                          value={formData.phoneNumber}
-                          onChange={handleInputChange}
-                          placeholder="+91 98765 43210"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-steel-50/70 border border-steel-200 text-sm text-brand-950 placeholder-steel-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 transition-colors"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Plant Location */}
-                    <div className="space-y-1.5">
-                      <label className="block text-xs font-mono font-semibold text-steel-700">
-                        Plant / Delivery Location (City, State / Country)
-                      </label>
-                      <input
-                        type="text"
-                        name="location"
-                        value={formData.location}
-                        onChange={handleInputChange}
-                        placeholder="e.g., Dahej, Gujarat / Mumbai, Maharashtra"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-steel-50/70 border border-steel-200 text-sm text-brand-950 placeholder-steel-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Step 3: Application Operating Conditions & Equipment */}
-                  <div className="space-y-4 pt-4 border-t border-steel-100">
-                    <div className="flex items-center justify-between">
-                      <div className="text-xs font-mono font-bold text-steel-400 uppercase tracking-widest">
-                        // 3. EQUIPMENT & OPERATING PARAMETERS
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setShowAdvancedDatasheet(!showAdvancedDatasheet)}
-                        className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-brand-700 hover:text-brand-950"
-                      >
-                        <SlidersHorizontal className="w-3.5 h-3.5" />
-                        <span>{showAdvancedDatasheet ? "Hide Detailed Datasheet" : "+ Add Full Datasheet (Temp, Pressure, Speed)"}</span>
-                        {showAdvancedDatasheet ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {/* Equipment Make / Model */}
-                      <div className="space-y-1.5">
-                        <label className="block text-xs font-mono font-semibold text-steel-700">
-                          Equipment / Pump Make & Model
-                        </label>
-                        <input
-                          type="text"
-                          name="equipment"
-                          value={formData.equipment}
-                          onChange={handleInputChange}
-                          placeholder="e.g., Grundfos CRN 32, Kirloskar, Sulzer, Agitator"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-steel-50/70 border border-steel-200 text-sm text-brand-950 placeholder-steel-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 transition-colors"
-                        />
-                      </div>
-
-                      {/* Fluid Name */}
-                      <div className="space-y-1.5">
-                        <label className="block text-xs font-mono font-semibold text-steel-700">
-                          Fluid / Medium Handled
-                        </label>
-                        <input
-                          type="text"
-                          name="fluidName"
-                          value={formData.fluidName}
-                          onChange={handleInputChange}
-                          placeholder="e.g., 30% HCl, Boiler Feed Water, Slurry, Crude Oil"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-steel-50/70 border border-steel-200 text-sm text-brand-950 placeholder-steel-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 transition-colors"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Collapsible / Expandable Datasheet Section */}
-                    {showAdvancedDatasheet && (
-                      <div className="p-4 sm:p-5 rounded-2xl bg-steel-50 border border-steel-200/90 space-y-4">
-                        <div className="text-[11px] font-mono font-bold text-bronze-600 uppercase tracking-wider">
-                          Catalogue Datasheet Specifications (Page 5 Reference)
-                        </div>
-
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                          <div className="space-y-1">
-                            <label className="block text-[11px] font-mono text-steel-600">
-                              Temperature (°C)
-                            </label>
-                            <input
-                              type="text"
-                              name="temperature"
-                              value={formData.temperature}
-                              onChange={handleInputChange}
-                              placeholder="e.g., 85 °C"
-                              className="w-full px-2.5 py-2 rounded-lg bg-white border border-steel-200 text-xs text-brand-950"
-                            />
-                          </div>
-
-                          <div className="space-y-1">
-                            <label className="block text-[11px] font-mono text-steel-600">
-                              Pressure (bar)
-                            </label>
-                            <input
-                              type="text"
-                              name="pressure"
-                              value={formData.pressure}
-                              onChange={handleInputChange}
-                              placeholder="e.g., 12 bar"
-                              className="w-full px-2.5 py-2 rounded-lg bg-white border border-steel-200 text-xs text-brand-950"
-                            />
-                          </div>
-
-                          <div className="space-y-1">
-                            <label className="block text-[11px] font-mono text-steel-600">
-                              Shaft Dia (mm)
-                            </label>
-                            <input
-                              type="text"
-                              name="shaftDiameter"
-                              value={formData.shaftDiameter}
-                              onChange={handleInputChange}
-                              placeholder="e.g., 45 mm"
-                              className="w-full px-2.5 py-2 rounded-lg bg-white border border-steel-200 text-xs text-brand-950"
-                            />
-                          </div>
-
-                          <div className="space-y-1">
-                            <label className="block text-[11px] font-mono text-steel-600">
-                              Speed (RPM)
-                            </label>
-                            <input
-                              type="text"
-                              name="shaftSpeed"
-                              value={formData.shaftSpeed}
-                              onChange={handleInputChange}
-                              placeholder="e.g., 2900 RPM"
-                              className="w-full px-2.5 py-2 rounded-lg bg-white border border-steel-200 text-xs text-brand-950"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                          <div className="space-y-1">
-                            <label className="block text-[11px] font-mono text-steel-600">
-                              Fluid Concentration (%)
-                            </label>
-                            <input
-                              type="text"
-                              name="concentration"
-                              value={formData.concentration}
-                              onChange={handleInputChange}
-                              placeholder="e.g., 98% concentrated, or 20% solution"
-                              className="w-full px-2.5 py-2 rounded-lg bg-white border border-steel-200 text-xs text-brand-950"
-                            />
-                          </div>
-
-                          <div className="space-y-1">
-                            <label className="block text-[11px] font-mono text-steel-600">
-                              Solids Content (TDS / Particle Size)
-                            </label>
-                            <input
-                              type="text"
-                              name="solidsContent"
-                              value={formData.solidsContent}
-                              onChange={handleInputChange}
-                              placeholder="e.g., 5% abrasive sand, < 100 microns"
-                              className="w-full px-2.5 py-2 rounded-lg bg-white border border-steel-200 text-xs text-brand-950"
-                            />
-                          </div>
-                        </div>
-
-                        {/* Specific checkboxes */}
-                        <div className="pt-2 border-t border-steel-200/70 space-y-2">
-                          <span className="block text-[11px] font-mono text-steel-500 font-semibold uppercase">
-                            Special Feature Requirements:
-                          </span>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                            <label className="flex items-center gap-2 cursor-pointer text-steel-700">
-                              <input
-                                type="checkbox"
-                                name="hardFaces"
-                                checked={formData.hardFaces}
-                                onChange={handleInputChange}
-                                className="rounded text-brand-700 focus:ring-brand-700"
-                              />
-                              <span>Hard Faces (SiC / Tungsten Carbide for slurry)</span>
-                            </label>
-                            <label className="flex items-center gap-2 cursor-pointer text-steel-700">
-                              <input
-                                type="checkbox"
-                                name="chemicalPtfeFfkm"
-                                checked={formData.chemicalPtfeFfkm}
-                                onChange={handleInputChange}
-                                className="rounded text-brand-700 focus:ring-brand-700"
-                              />
-                              <span>PTFE Bellows or FFKM for severe acid attack</span>
-                            </label>
-                            <label className="flex items-center gap-2 cursor-pointer text-steel-700">
-                              <input
-                                type="checkbox"
-                                name="coolingJacket"
-                                checked={formData.coolingJacket}
-                                onChange={handleInputChange}
-                                className="rounded text-brand-700 focus:ring-brand-700"
-                              />
-                              <span>Cooling Jacket / API Flush Plan required</span>
-                            </label>
-                            <label className="flex items-center gap-2 cursor-pointer text-steel-700">
-                              <input
-                                type="checkbox"
-                                name="flangedShell"
-                                checked={formData.flangedShell}
-                                onChange={handleInputChange}
-                                className="rounded text-brand-700 focus:ring-brand-700"
-                              />
-                              <span>Flanged Cutlass Bearing Shell required</span>
-                            </label>
-                          </div>
-                        </div>
+                    {submittedSummary.enquiryNo && (
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                          Reference No.
+                        </span>
+                        <span className="font-mono font-semibold text-bronze-700 text-right">
+                          {submittedSummary.enquiryNo}
+                        </span>
                       </div>
                     )}
-
-                    {/* Your Message */}
-                    <div className="space-y-1.5">
-                      <label className="block text-xs font-mono font-semibold text-steel-700">
-                        Requirement Details / Existing Failure Mode <span className="text-rose-600">*</span>
-                      </label>
-                      <textarea
-                        name="message"
-                        required
-                        rows={4}
-                        value={formData.message}
-                        onChange={handleInputChange}
-                        placeholder="Tell us what you need help with (dimensions, replacement model code, recurring leakage, or new plant sizing requirement)..."
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-steel-50/70 border border-steel-200 text-sm text-brand-950 placeholder-steel-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 transition-colors resize-y"
-                      />
-                    </div>
-
-                    {/* Custom Drawing / Document Upload */}
-                    <div className="space-y-1.5">
-                      <label className="block text-xs font-mono font-semibold text-steel-700">
-                        Upload Pump Drawing / Existing Seal Photo / Datasheet (Optional)
-                      </label>
-                      <div className="relative border-2 border-dashed border-steel-300 hover:border-brand-700 rounded-2xl p-4 sm:p-6 text-center transition-colors bg-steel-50/50">
-                        {attachedFile ? (
-                          <div className="flex items-center justify-between bg-white border border-steel-200 rounded-xl p-3">
-                            <div className="flex items-center gap-3 truncate">
-                              <FileText className="w-5 h-5 text-brand-700 shrink-0" />
-                              <div className="text-left truncate">
-                                <span className="text-xs font-mono font-bold text-brand-950 block truncate">
-                                  {attachedFile.name}
-                                </span>
-                                <span className="text-[11px] text-steel-500 font-mono">
-                                  {(attachedFile.size / 1024).toFixed(1)} KB
-                                </span>
-                              </div>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={removeFile}
-                              className="p-1 rounded-lg text-steel-400 hover:text-rose-600 transition-colors"
-                            >
-                              <X className="w-4 h-4" />
-                            </button>
-                          </div>
-                        ) : (
-                          <label className="cursor-pointer block space-y-2">
-                            <UploadCloud className="w-8 h-8 text-brand-700 mx-auto" />
-                            <div className="text-xs text-steel-600">
-                              <span className="font-bold text-brand-700 hover:underline">
-                                Click to upload
-                              </span>{" "}
-                              or drag and drop drawing / datasheet
-                            </div>
-                            <p className="text-[11px] font-mono text-steel-400">
-                              PDF, STEP, DWG, PNG, or JPG (up to 25 MB)
-                            </p>
-                            <input
-                              type="file"
-                              onChange={handleFileChange}
-                              className="hidden"
-                              accept=".pdf,.dwg,.dxf,.step,.stp,.png,.jpg,.jpeg,.doc,.docx"
-                            />
-                          </label>
-                        )}
-                      </div>
-                    </div>
                   </div>
 
-                  {/* Submit Button */}
-                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <Button
-                      variant="primary"
-                      type="submit"
-                      disabled={loading}
-                      showArrow={!loading}
-                    >
-                      {loading ? "Transmitting RFQ..." : "Submit Enquiry"}
+                  <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <Button variant="primary" type="button" onClick={handleSendAnother}>
+                      Submit another enquiry
                     </Button>
-
-                    <div className="text-xs font-mono text-steel-500 flex items-center gap-2">
-                      <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                      <span>Encrypted & Confidential Engineering Desk</span>
+                  </div>
+                </div>
+              ) : (
+                <form
+                  ref={formRef}
+                  onInput={() => {
+                    if (statusType !== "idle") {
+                      setStatusMessage("");
+                      setStatusType("idle");
+                    }
+                    persistDraft();
+                  }}
+                  onChange={() => {
+                    if (statusType !== "idle") {
+                      setStatusMessage("");
+                      setStatusType("idle");
+                    }
+                    persistDraft();
+                  }}
+                  onSubmit={handleSubmit}
+                  className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_24px_60px_-24px_rgba(10,17,34,0.12)]"
+                >
+                  {draftRestored && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-bronze-200/80 bg-bronze-50/90 px-5 py-2.5 text-xs text-brand-950 sm:px-8 lg:px-10">
+                      <span className="font-medium">
+                        Saved draft restored from your previous session.
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleClearDraft}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-bronze-300 bg-white px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-brand-950 hover:border-[#253664] hover:text-[#253664] transition-colors cursor-pointer"
+                      >
+                        <RotateCcw aria-hidden="true" className="h-3 w-3" />
+                        <span>Clear draft</span>
+                      </button>
                     </div>
+                  )}
+
+                  <div className="space-y-9 p-5 sm:p-8 lg:p-10">
+                    {/* Step 01: Application & Enquiry */}
+                    <fieldset className="min-w-0 space-y-6">
+                      <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 pb-3.5">
+                        <div className="flex items-center gap-3">
+                          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#253664] font-mono text-xs font-bold text-white">
+                            01
+                          </span>
+                          <legend className="text-lg font-bold tracking-tight text-brand-950">
+                            Enquiry &amp; application overview
+                          </legend>
+                        </div>
+                        <span className="hidden sm:inline-block font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                          Required
+                        </span>
+                      </div>
+
+                      {/* Interactive Product Category Pills */}
+                      <div className="space-y-2">
+                        <span className={labelClass}>
+                          Product category <span aria-hidden="true" className="text-bronze-600">*</span>
+                        </span>
+                        <input type="hidden" name="enquiryType" value={selectedCategory} />
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {ENQUIRY_TYPES.map((cat) => {
+                            const isSelected = selectedCategory === cat;
+                            return (
+                              <button
+                                key={cat}
+                                type="button"
+                                onClick={() => handleCategoryChange(cat)}
+                                aria-pressed={isSelected}
+                                className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-xs sm:text-[13px] font-semibold transition-all cursor-pointer ${
+                                  isSelected
+                                    ? "border-[#253664] bg-[#253664] text-white shadow-xs"
+                                    : "border-slate-200 bg-slate-50/60 text-brand-950 hover:border-[#253664]/40 hover:bg-white"
+                                }`}
+                              >
+                                <span className="truncate">{cat}</span>
+                                {isSelected && (
+                                  <Check aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-bronze-300" />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
+                        <SelectField
+                          name="nature"
+                          label="Enquiry type"
+                          options={NATURE_OPTIONS}
+                          defaultValue={DEFAULT_NATURE}
+                        />
+                        <TextField
+                          name="enquiryNo"
+                          label="Enquiry / Reference No. (optional)"
+                          placeholder="e.g. ENQ-2026-042"
+                        />
+                        <div className="sm:col-span-2">
+                          <TextField
+                            name="endUser"
+                            label="End user / Plant (if different from buyer)"
+                            placeholder="e.g. Reliance Jamnagar / Tata Chemicals"
+                          />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <Field label="Application details & remarks" required>
+                            {(id) => (
+                              <textarea
+                                id={id}
+                                name="message"
+                                required
+                                rows={4}
+                                placeholder="Tell us which part you need to replace, what’s failing, or what you’re sizing for."
+                                className={`${controlClass} block min-h-[8rem] resize-y py-3 leading-relaxed`}
+                              />
+                            )}
+                          </Field>
+                        </div>
+                      </div>
+                    </fieldset>
+
+                    {/* Step 02: Expandable Technical Datasheet */}
+                    <fieldset className="min-w-0 space-y-4">
+                      <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 pb-3.5">
+                        <div className="flex items-center gap-3">
+                          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#253664] font-mono text-xs font-bold text-white">
+                            02
+                          </span>
+                          <legend className="text-lg font-bold tracking-tight text-brand-950">
+                            Technical datasheet
+                          </legend>
+                        </div>
+                        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                          Optional
+                        </span>
+                      </div>
+
+                      <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-50/40">
+                        <button
+                          type="button"
+                          aria-expanded={showDatasheet}
+                          aria-controls={operatingId}
+                          onClick={() => {
+                            const nextOpen = !showDatasheet;
+                            setShowDatasheet(nextOpen);
+                            persistDraft({ showDatasheet: nextOpen });
+                          }}
+                          className="flex min-h-13 w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-100/70 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#253664] cursor-pointer sm:px-5"
+                        >
+                          <span className="inline-flex items-center gap-2.5 text-sm font-semibold text-brand-950">
+                            <SlidersHorizontal aria-hidden="true" className="h-4 w-4 text-bronze-600 shrink-0" />
+                            <span>
+                              {showDatasheet
+                                ? "Hide equipment, seal & fluid datasheet"
+                                : "Add equipment, existing seal & fluid operating details"}
+                            </span>
+                          </span>
+                          <ChevronDown
+                            aria-hidden="true"
+                            className={`h-4 w-4 shrink-0 text-[#253664] motion-safe:transition-transform motion-safe:duration-300 ${showDatasheet ? "rotate-180" : ""}`}
+                          />
+                        </button>
+
+                        <div
+                          id={operatingId}
+                          className={`grid motion-safe:transition-[grid-template-rows] motion-safe:duration-300 ${showDatasheet ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+                        >
+                          <div className="min-h-0 overflow-hidden">
+                            <div className={`border-t border-slate-200/80 bg-white p-4 sm:p-5 ${showDatasheet ? "" : "invisible"}`}>
+                              {/* Datasheet Tabs */}
+                              <div
+                                role="tablist"
+                                aria-label="Technical datasheet sections"
+                                className="mb-5 grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-xl bg-slate-100/90 p-1.5 border border-slate-200/70"
+                              >
+                                {datasheetTabs.map(({ id, label, Icon }) => {
+                                  const isSelected = activeTab === id;
+                                  return (
+                                    <button
+                                      key={id}
+                                      type="button"
+                                      role="tab"
+                                      aria-selected={isSelected}
+                                      onClick={() => {
+                                        setActiveTab(id);
+                                        persistDraft({ activeTab: id });
+                                      }}
+                                      className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                                        isSelected
+                                          ? "bg-[#253664] text-white shadow-xs"
+                                          : "text-slate-600 hover:bg-white/80 hover:text-brand-950"
+                                      }`}
+                                    >
+                                      <Icon className={`h-3.5 w-3.5 shrink-0 ${isSelected ? "text-bronze-300" : "text-slate-400"}`} />
+                                      <span className="truncate">{label}</span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+
+                              {/* Keep all tab panels mounted so values submit cleanly */}
+                              <div className={activeTab === "equipment" ? "block" : "hidden"}>
+                                <RenderFieldList fields={EQUIPMENT_FIELDS} />
+                              </div>
+
+                              <div className={activeTab === "seal" ? "block" : "hidden"}>
+                                <RenderFieldList fields={EXISTING_SEAL_FIELDS} />
+                              </div>
+
+                              <div className={activeTab === "fluid" ? "block" : "hidden"}>
+                                <RenderFieldList fields={FLUID_FIELDS} />
+                              </div>
+
+                              <div className={activeTab === "other" ? "block space-y-5" : "hidden"}>
+                                <RenderFieldList fields={OTHER_FIELDS} />
+
+                                <TextField
+                                  name="installationConstraints"
+                                  label="Special installation constraints"
+                                  placeholder="e.g. Limited axial stuffing box length, sleeve clearance"
+                                />
+
+                                <div>
+                                  <p className="mb-2.5 text-xs font-semibold text-slate-700">
+                                    Operating &amp; feature flags
+                                  </p>
+                                  <div className="grid gap-2.5 sm:grid-cols-2">
+                                    {SPECIAL_FEATURES.map(([name, label]) => (
+                                      <label
+                                        key={name}
+                                        className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200/90 bg-slate-50/60 px-3.5 py-2.5 text-xs sm:text-sm text-brand-950 transition-colors hover:border-[#253664]/40 has-[:checked]:border-[#253664] has-[:checked]:bg-[#253664]/[0.05]"
+                                      >
+                                        <input
+                                          type="checkbox"
+                                          name={name}
+                                          className="h-4 w-4 shrink-0 accent-[#253664]"
+                                        />
+                                        <span>{label}</span>
+                                      </label>
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </fieldset>
+
+                    {/* Step 03: Purchaser & Contact Details */}
+                    <fieldset className="min-w-0 space-y-5">
+                      <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 pb-3.5">
+                        <div className="flex items-center gap-3">
+                          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#253664] font-mono text-xs font-bold text-white">
+                            03
+                          </span>
+                          <legend className="text-lg font-bold tracking-tight text-brand-950">
+                            Purchaser &amp; contact details
+                          </legend>
+                        </div>
+                        <span className="hidden sm:inline-block font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                          Required
+                        </span>
+                      </div>
+
+                      <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
+                        <TextField name="fullName" label="Full name / Engineer" autoComplete="name" required />
+                        <TextField name="companyName" label="Buyer / Company name" autoComplete="organization" required />
+                        <TextField name="workEmail" label="Work email" type="email" autoComplete="email" required />
+                        <TextField name="phoneNumber" label="Phone or WhatsApp number" type="tel" autoComplete="tel" required />
+                        <div className="sm:col-span-2">
+                          <TextField
+                            name="location"
+                            label="Plant or delivery location (optional)"
+                            placeholder="City, state, and country"
+                          />
+                        </div>
+                      </div>
+                    </fieldset>
+                  </div>
+
+                  {/* Form Footer */}
+                  <div className="flex flex-col gap-4 border-t border-slate-200/80 bg-slate-50/80 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
+                    <div className="text-xs sm:text-sm text-slate-500">
+                      <p>
+                        Fields marked with <span className="font-semibold text-bronze-600">*</span> are required.
+                      </p>
+                      {statusType === "error" && (
+                        <p
+                          role="alert"
+                          className="mt-2 rounded-lg bg-red-50 border border-red-200 px-3 py-1.5 text-xs sm:text-sm font-semibold text-red-700"
+                        >
+                          {statusMessage}
+                        </p>
+                      )}
+                    </div>
+                    <Button variant="primary" type="submit" disabled={isSubmitting} showArrow={!isSubmitting}>
+                      {isSubmitting ? "Sending enquiry..." : "Submit enquiry"}
+                    </Button>
                   </div>
                 </form>
               )}
-            </div>
-          </Reveal>
+            </Reveal>
+          </div>
         </div>
       </div>
     </section>

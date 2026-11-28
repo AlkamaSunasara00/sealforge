@@ -1,96 +1,134 @@
 "use client";
 
-import React from "react";
+import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import Reveal from "@/components/about/Reveal";
 import { companyInfo } from "@/data/company";
-import { Phone, Mail, MapPin } from "lucide-react";
+
+const channels = [
+  {
+    id: "phone",
+    Icon: Phone,
+    title: "Call Application Engineering",
+    value: companyInfo.phoneDisplay,
+    href: `tel:${companyInfo.phone.replace(/\s+/g, "")}`,
+    description:
+      "Available Monday – Saturday, 9:00 AM – 6:30 PM IST for immediate technical assistance and urgent breakdown support.",
+    action: "Call the technical desk",
+  },
+  {
+    id: "email",
+    Icon: Mail,
+    title: "Email Technical Sales",
+    value: companyInfo.email,
+    href: `mailto:${companyInfo.email}`,
+    description:
+      "Send equipment datasheets, pump drawings, or tender specifications. We respond within 24 business hours.",
+    action: "Send an email",
+  },
+  {
+    id: "office",
+    Icon: MapPin,
+    title: "Registered Office & Facility",
+    value: "A1 Chunawala Compound, LBS Marg, Kurla (West), Mumbai 400 070",
+    href: "#location",
+    description:
+      "Maharashtra, India. Direct logistical connectivity to domestic industrial zones and international shipping ports.",
+    action: "View office location",
+  },
+];
 
 export default function ContactChannels() {
   return (
-    <section className="relative py-10 sm:py-12 lg:py-14 bg-white border-b border-steel-200/80 overflow-hidden">
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
-        {/* Section Eyebrow & Header */}
-        <div className="text-center sm:text-left">
-          <div className="inline-flex items-center gap-2 text-xs font-mono font-bold tracking-wider uppercase text-brand-700 mb-3">
-            <span className="w-1.5 h-1.5 rounded-full bg-brand-700" />
-            <span>DIRECT CONTACT CHANNELS & REGISTERED OFFICE</span>
+    <section
+      aria-labelledby="contact-channels-title"
+      className="border-b border-slate-200 bg-slate-50/60 py-14 sm:py-18 lg:py-20"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <Reveal>
+          <div className="mx-auto max-w-2xl text-center space-y-2.5">
+            <div className="inline-flex items-center gap-2 text-xs font-mono font-bold tracking-widest uppercase text-bronze-600">
+              <span className="w-1.5 h-1.5 rounded-full bg-bronze-600" />
+              <span>Direct Engineering Desk</span>
+            </div>
+            <h2
+              id="contact-channels-title"
+              className="text-3xl font-bold tracking-tight text-brand-950 sm:text-4xl"
+            >
+              Reach our technical desk directly
+            </h2>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-brand-900">
-            Reach Our Technical Desk Directly
-          </h2>
-        </div>
+        </Reveal>
 
-        {/* 3 Channels Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Channel 1: Call Application Engineering */}
-          <Reveal delay={50} className="h-full">
-            <div className="h-full bg-steel-50/70 border border-steel-200/90 hover:border-brand-700 rounded-2xl p-6 sm:p-7 space-y-4 transition-all duration-300 shadow-xs hover:shadow-md group">
-              <div className="w-11 h-11 rounded-xl bg-white border border-steel-200 text-brand-700 flex items-center justify-center font-bold shadow-2xs group-hover:bg-brand-950 group-hover:text-white transition-colors">
-                <Phone className="w-5 h-5" />
-              </div>
-              <div>
-                <span className="text-xs font-mono text-steel-400 uppercase tracking-wider block font-semibold">
-                  Call Application Engineering
-                </span>
-                <a
-                  href={`tel:${companyInfo.phone.replace(/\s+/g, "")}`}
-                  className="text-lg sm:text-xl font-bold font-mono text-brand-950 hover:text-brand-700 transition-colors mt-0.5 block"
-                >
-                  {companyInfo.phoneDisplay}
-                </a>
-              </div>
-              <p className="text-xs sm:text-sm text-steel-600 leading-relaxed">
-                Available Monday – Saturday, 9:00 AM – 6:30 PM IST for immediate technical assistance and urgent breakdown support.
-              </p>
-            </div>
-          </Reveal>
+        <ul className="mt-8 grid gap-6 md:grid-cols-3 lg:mt-10 lg:gap-8">
+          {channels.map(
+            ({ id, Icon, title, value, href, description, action }, index) => (
+              <li key={id} className="min-w-0">
+                <Reveal delay={60 + index * 90} className="h-full">
+                  <a
+                    href={href}
+                    aria-labelledby={`contact-${id}-action contact-${id}-value`}
+                    aria-describedby={`contact-${id}-description`}
+                    className="group relative flex h-full flex-col pt-11 sm:pt-12 focus:outline-none"
+                  >
+                    {/* Crisp White Brand Card Body */}
+                    <div className="relative flex flex-1 flex-col items-center justify-between text-center rounded-[20px] border border-slate-200/85 bg-white px-5 pt-14 sm:pt-16 pb-6 shadow-[0_12px_30px_-12px_rgba(10,17,34,0.1)] group-hover:border-brand-700/35 group-hover:shadow-[0_20px_40px_-14px_rgba(10,17,34,0.16)] group-focus-visible:ring-2 group-focus-visible:ring-brand-700 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
+                      {/* Large Overhanging Icon Emblem (~50% above top edge) */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -top-10 sm:-top-11 left-1/2 -translate-x-1/2 z-10 flex h-20 w-20 sm:h-[88px] sm:w-[88px] items-center justify-center rounded-[22px] border border-bronze-400/35 bg-[linear-gradient(145deg,#253664_0%,#101a35_55%,#0a1122_100%)] text-bronze-300 shadow-[0_14px_24px_rgba(10,17,34,0.24),inset_0_1px_0_rgba(255,255,255,0.2)] transform-gpu transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 group-hover:scale-[1.03]"
+                      >
+                        <Icon
+                          className="h-9 w-9 sm:h-10 sm:w-10"
+                          strokeWidth={1.6}
+                        />
+                      </span>
 
-          {/* Channel 2: Email Technical Sales */}
-          <Reveal delay={100} className="h-full">
-            <div className="h-full bg-steel-50/70 border border-steel-200/90 hover:border-bronze-600 rounded-2xl p-6 sm:p-7 space-y-4 transition-all duration-300 shadow-xs hover:shadow-md group">
-              <div className="w-11 h-11 rounded-xl bg-white border border-steel-200 text-bronze-600 flex items-center justify-center font-bold shadow-2xs group-hover:bg-bronze-600 group-hover:text-white transition-colors">
-                <Mail className="w-5 h-5" />
-              </div>
-              <div>
-                <span className="text-xs font-mono text-steel-400 uppercase tracking-wider block font-semibold">
-                  Email Technical Sales
-                </span>
-                <a
-                  href={`mailto:${companyInfo.email}`}
-                  className="text-lg sm:text-xl font-bold font-mono text-brand-950 hover:text-brand-700 transition-colors mt-0.5 block truncate"
-                >
-                  {companyInfo.email}
-                </a>
-              </div>
-              <p className="text-xs sm:text-sm text-steel-600 leading-relaxed">
-                Send equipment datasheets, pump drawings, or tender specifications. We respond within 24 business hours.
-              </p>
-            </div>
-          </Reveal>
+                      {/* Stacked Content */}
+                      <div className="relative z-10 flex w-full flex-col items-center gap-2 px-1">
+                        {/* Brand Navy Pill */}
+                        <span className="inline-flex items-center justify-center rounded-full bg-[#253664] px-4 py-1 text-[11px] font-mono font-semibold uppercase tracking-[0.1em] text-white shadow-xs">
+                          {title}
+                        </span>
 
-          {/* Channel 3: Registered Office & Facility */}
-          <Reveal delay={150} className="h-full">
-            <div className="h-full bg-steel-50/70 border border-steel-200/90 hover:border-brand-700 rounded-2xl p-6 sm:p-7 space-y-4 transition-all duration-300 shadow-xs hover:shadow-md group">
-              <div className="w-11 h-11 rounded-xl bg-white border border-steel-200 text-brand-700 flex items-center justify-center font-bold shadow-2xs group-hover:bg-brand-950 group-hover:text-white transition-colors">
-                <MapPin className="w-5 h-5" />
-              </div>
-              <div>
-                <span className="text-xs font-mono text-steel-400 uppercase tracking-wider block font-semibold">
-                  Registered Office & Facility
-                </span>
-                <a
-                  href="#location"
-                  className="text-sm sm:text-base font-bold font-mono text-brand-950 hover:text-brand-700 transition-colors mt-0.5 block leading-snug"
-                >
-                  A1 Chunawala Compound, LBS Marg, Kurla (West), Mumbai 400 070
-                </a>
-              </div>
-              <p className="text-xs sm:text-sm text-steel-600 leading-relaxed">
-                Maharashtra, India. Direct logistical connectivity to domestic industrial zones and international shipping ports.
-              </p>
-            </div>
-          </Reveal>
-        </div>
+                        {/* Contact Value */}
+                        <p
+                          id={`contact-${id}-value`}
+                          className="mt-1 break-words text-lg font-bold leading-snug tracking-tight text-brand-950 sm:text-xl"
+                        >
+                          {value}
+                        </p>
+
+                        {/* Description */}
+                        <p
+                          id={`contact-${id}-description`}
+                          className="text-xs sm:text-sm leading-relaxed text-slate-600"
+                        >
+                          {description}
+                        </p>
+                      </div>
+
+                      {/* Bronze Action Label */}
+                      <span
+                        id={`contact-${id}-action`}
+                        className="relative z-10 mt-4 text-xs font-bold uppercase tracking-[0.14em] text-bronze-700 group-hover:text-bronze-600 transition-colors"
+                      >
+                        {action}
+                      </span>
+
+                      {/* Bottom-Right Arrow */}
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-4 right-4 text-brand-950 group-hover:text-bronze-600 transform-gpu transition-[transform,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      >
+                        <ArrowUpRight className="w-5 h-5 stroke-[2.25]" />
+                      </span>
+                    </div>
+                  </a>
+                </Reveal>
+              </li>
+            ),
+          )}
+        </ul>
       </div>
     </section>
   );

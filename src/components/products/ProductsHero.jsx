@@ -23,25 +23,22 @@ export default function ProductsHero() {
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setPrefersReducedMotion(mq.matches);
-    update();
     mq.addEventListener("change", update);
 
-    let raf1;
-    let raf2;
-    if (mq.matches) {
-      setLoaded(true);
-    } else {
-      raf1 = requestAnimationFrame(() => {
-        raf2 = requestAnimationFrame(() => {
-          setLoaded(true);
-        });
+    const raf1 = requestAnimationFrame(() => {
+      if (mq.matches) {
+        setPrefersReducedMotion(true);
+        setLoaded(true);
+        return;
+      }
+      requestAnimationFrame(() => {
+        setLoaded(true);
       });
-    }
+    });
 
     return () => {
       mq.removeEventListener("change", update);
-      if (raf1) cancelAnimationFrame(raf1);
-      if (raf2) cancelAnimationFrame(raf2);
+      cancelAnimationFrame(raf1);
     };
   }, []);
 
@@ -136,7 +133,7 @@ export default function ProductsHero() {
       ref={sectionRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative isolate h-auto pt-8 pb-10 sm:py-0 sm:min-h-[640px] sm:h-[calc(100svh-88px)] sm:max-h-[880px] flex flex-col items-center justify-center overflow-hidden bg-[#070d1c] text-white border-b border-white/10"
+      className="relative isolate h-auto pt-24 pb-12 sm:pt-24 sm:pb-12 sm:min-h-[100svh] sm:max-h-[920px] flex flex-col items-center justify-center overflow-hidden bg-[#070d1c] text-white border-b border-white/10"
     >
       {/* Layer 0: Blueprint Background (moves slightly opposite on parallax) */}
       <div
@@ -185,10 +182,11 @@ export default function ProductsHero() {
             <span
               style={{
                 ...backLineAnimStyle,
-                color: "rgba(255, 255, 255, 0.04)",
-                WebkitTextStroke: "clamp(1.2px, 0.16vw, 2.2px) rgba(255, 255, 255, 0.56)",
+                color: "rgba(10, 18, 38, 0.82)",
+                WebkitTextStroke: "clamp(1.5px, 0.18vw, 2.6px) rgba(255, 255, 255, 0.48)",
+                paintOrder: "stroke fill",
               }}
-              className="block text-[14.2vw] sm:text-[13.6vw] lg:text-[13.4vw] leading-[0.84] font-bold tracking-[-0.04em] uppercase whitespace-nowrap select-none will-change-[opacity,transform]"
+              className="block text-[13.2vw] sm:text-[13vw] lg:text-[12.8vw] leading-[0.86] font-bold tracking-[-0.02em] uppercase whitespace-nowrap select-none will-change-[opacity,transform]"
             >
               ENGINEERED
             </span>

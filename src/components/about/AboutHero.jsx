@@ -4,7 +4,7 @@ import mechanicalSealBlueprint from "@/assets/about/mechanical-seal-blueprint.we
 
 export default function AboutHero() {
   return (
-    <section className="relative isolate flex items-center overflow-hidden bg-brand-950 text-white">
+    <section className="relative isolate min-h-[100svh] flex items-center overflow-hidden bg-brand-950 text-white">
       <div
         className="absolute inset-0 -z-30 bg-cover bg-center bg-no-repeat"
         style={{
@@ -38,28 +38,48 @@ export default function AboutHero() {
       />
 
       {/* Main content */}
-      <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center px-4 pt-24 pb-12 text-center sm:px-6 sm:pt-28 sm:pb-14 lg:px-8 lg:pt-32 lg:pb-16">
+      <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center px-4 pt-20 pb-12 text-center sm:px-6 sm:pt-24 sm:pb-16 lg:px-8 lg:pt-24 lg:pb-20">
         <Reveal>
           <div className="mx-auto max-w-3xl">
             {/* Section Eyebrow Label */}
-            <div className="inline-flex items-center gap-2 text-xs font-mono font-bold tracking-wider uppercase text-bronze-300 mb-2.5 sm:mb-3">
+            <div className="inline-flex items-center gap-2 text-xs font-mono font-bold tracking-[0.18em] uppercase text-bronze-300 mb-3 sm:mb-4">
               <span className="w-1.5 h-1.5 rounded-full bg-bronze-400" />
               <span>INDIAN ENGINEERING FOR A BETTER TOMORROW</span>
             </div>
 
             {/* Heading */}
-            <h1 className="text-4xl font-bold leading-[1.08] tracking-[-0.025em] sm:text-5xl md:text-6xl lg:text-[4.25rem]">
+            <h1 className="text-4xl font-bold leading-[1.06] tracking-[-0.025em] sm:text-5xl md:text-6xl lg:text-[4.25rem]">
               Precision Engineering for{" "}
               <span className="text-bronze-400">Rotating Equipment</span>
             </h1>
 
             {/* Description */}
-            <p className="mx-auto mt-6 max-w-2xl text-sm leading-7 text-steel-200 sm:mt-7 sm:text-base sm:leading-8 lg:text-lg font-normal">
-              Headquartered in Mumbai, India, SealForge is a specialized engineering manufacturer focused on three critical rotating-equipment disciplines: <strong>Mechanical Seals</strong>, <strong>Industrial Centrifugal Pumps</strong>, and <strong>Water-Lubricated Cutlass Bearings</strong>. We exist to solve the persistent challenges of fluid leakage, severe corrosion, and mechanical wear across industrial and marine operations.
+            <p className="mx-auto mt-5 sm:mt-6 max-w-xl text-sm leading-7 text-steel-200 sm:text-base sm:leading-8 lg:text-lg font-normal">
+              Mumbai-based manufacturer of{" "}
+              <strong className="font-semibold text-white">Mechanical Seals</strong>,{" "}
+              <strong className="font-semibold text-white">Industrial Pumps</strong>, and{" "}
+              <strong className="font-semibold text-white">Cutlass Bearings</strong>—engineered
+              to eliminate leakage, corrosion, and wear.
             </p>
 
+            {/* Discipline Chips */}
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+              {[
+                "EN 12756 Mechanical Seals",
+                "ISO 5199 Process Pumps",
+                "25–400 mm Cutlass Bearings",
+              ].map((chip) => (
+                <span
+                  key={chip}
+                  className="inline-flex items-center rounded-md border border-white/12 bg-white/[0.05] px-2.5 py-1 text-[11px] font-mono tracking-wide text-slate-200 backdrop-blur-sm"
+                >
+                  {chip}
+                </span>
+              ))}
+            </div>
+
             {/* CTA */}
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:mt-9 sm:flex-row sm:gap-4">
+            <div className="mt-7 sm:mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
               <Button variant="primary" href="/products">
                 Explore Our Products
               </Button>

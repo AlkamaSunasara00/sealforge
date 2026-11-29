@@ -34,12 +34,12 @@ export default function ContactHero() {
   return (
     <section
       aria-labelledby="contact-hero-title"
-      className="relative isolate overflow-hidden bg-[#040e20] text-white"
+      className="relative isolate min-h-[100svh] flex flex-col justify-between overflow-hidden bg-[#040e20] text-white"
     >
       {/* Exploded Mechanical Seal Background */}
       <div
         aria-hidden="true"
-        className="pointer-events-none relative -mb-6 h-[clamp(12rem,43vw,22rem)] overflow-hidden lg:absolute lg:inset-0 lg:mb-0 lg:h-auto"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
       >
         <div
           className={`absolute inset-0 origin-right transition-[opacity,transform] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:scale-100 motion-reduce:opacity-100 motion-reduce:transition-none ${
@@ -52,15 +52,15 @@ export default function ContactHero() {
             fill
             priority
             sizes="100vw"
-            className="object-cover object-right"
+            className="object-cover object-[72%_center] lg:object-right"
           />
         </div>
 
-        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_58%,#040e20_100%)] lg:bg-[linear-gradient(90deg,#040e20_0%,#040e20f2_22%,#040e20a6_42%,transparent_64%)]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#040e20]/85 via-[#040e20]/75 to-[#040e20]/95 lg:bg-[linear-gradient(90deg,#040e20_0%,#040e20f2_24%,#040e20a6_44%,transparent_68%)]" />
       </div>
 
       {/* Main Content */}
-      <div className="relative mx-auto flex w-full max-w-7xl flex-col items-start px-4 pt-20 pb-12 sm:px-6 sm:pt-24 sm:pb-14 lg:min-h-[34rem] lg:justify-center lg:px-8 lg:pt-28 lg:pb-16">
+      <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col items-start justify-center px-4 pt-24 pb-14 sm:px-6 sm:pt-28 sm:pb-16 lg:px-8 lg:pt-28 lg:pb-20">
         <div className="max-w-xl">
           {/* Eyebrow */}
           <div
@@ -85,7 +85,7 @@ export default function ContactHero() {
 
           {/* Description */}
           <p
-            className={`${entrance} mt-5 sm:mt-6 max-w-xl text-sm leading-7 text-steel-200 sm:text-base sm:leading-8 lg:text-lg font-normal delay-[240ms]`}
+            className={`${entrance} mt-5 sm:mt-6 max-w-xl text-sm leading-7 text-steel-200 sm:text-base sm:leading-8 lg:text-lg font-normal delay-[220ms]`}
           >
             Talk to a SealForge application engineer about{" "}
             <strong className="font-semibold text-white">mechanical seals</strong>,{" "}
@@ -94,20 +94,35 @@ export default function ContactHero() {
             Share a part number, drawing, or a few details about your application.
           </p>
 
+          {/* Compact Engineering Support Chips */}
+          <div
+            className={`${entrance} mt-5 flex flex-wrap items-center gap-2 delay-[280ms]`}
+          >
+            {[
+              "24h Engineer Response",
+              "OEM Cross-Reference",
+              "Kurla (W), Mumbai",
+            ].map((chip) => (
+              <span
+                key={chip}
+                className="inline-flex items-center rounded-md border border-white/12 bg-white/[0.05] px-2.5 py-1 text-[11px] font-mono tracking-wide text-slate-200 backdrop-blur-sm"
+              >
+                {chip}
+              </span>
+            ))}
+          </div>
+
           {/* CTAs */}
           <div
-            className={`${entrance} mt-7 sm:mt-8 flex flex-wrap items-center gap-4 delay-[320ms]`}
+            className={`${entrance} mt-7 sm:mt-8 flex flex-wrap items-center gap-4 delay-[340ms]`}
           >
             <Button variant="primary" href="#conversation">
               Submit Technical Enquiry
             </Button>
 
-            <a
-              href={phoneHref}
-              className="rounded-sm text-sm font-semibold text-steel-200 underline decoration-white/35 underline-offset-4 transition-colors hover:text-white hover:decoration-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bronze-300"
-            >
+            <Button variant="white" href={phoneHref}>
               Call {companyInfo.phoneDisplay}
-            </a>
+            </Button>
           </div>
         </div>
       </div>

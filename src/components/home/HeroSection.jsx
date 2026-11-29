@@ -163,10 +163,10 @@ export default function HeroSection() {
   const isTransitioning = exitingIndex !== null;
 
   // Actual preview offset inside the image stage so the ~25% cutout sits cleanly in the bottom-right corner
-  const insetPx = stageSize.width >= 640 ? 6 : 4;
+  const insetPx = stageSize.width >= 640 ? 8 : 4;
   const featuredTransform =
     stageSize.width >= 640
-      ? "translate3d(-18px, -14px, 0) scale(0.9)"
+      ? "translate3d(-14px, -12px, 0) scale(0.92)"
       : "translate3d(-12px, -10px, 0) scale(0.88)";
   const previewTransform =
     stageSize.width > 0 && stageSize.height > 0
@@ -322,10 +322,10 @@ export default function HeroSection() {
       </div>
 
       {/* Main Hero Container */}
-      <div className="relative mx-auto w-full max-w-7xl px-4 pt-20 pb-12 sm:px-6 sm:pt-24 sm:pb-16 lg:px-8 lg:pt-24 lg:pb-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
-          {/* Left Column: Wider Text Column */}
-          <div className="lg:col-span-6 xl:col-span-6 z-10 relative">
+      <div className="relative mx-auto w-full max-w-7xl 2xl:max-w-[1440px] px-4 pt-20 pb-12 sm:px-6 sm:pt-24 sm:pb-16 lg:px-8 lg:pt-24 lg:pb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-4 xl:gap-6 items-center">
+          {/* Left Column: Text Column */}
+          <div className="lg:col-span-6 z-10 relative">
             {/* Exiting Slide Text Layer (fades out seamlessly without leaving an empty gap) */}
             {exitingSlide && (
               <div
@@ -336,7 +336,7 @@ export default function HeroSection() {
                   <span className="w-1.5 h-1.5 rounded-full bg-bronze-400" />
                   <span>{exitingSlide.eyebrow}</span>
                 </div>
-                <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] xl:text-[4.15rem] font-bold leading-[1.05] tracking-[-0.025em] uppercase text-white">
+                <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] xl:text-[4.25rem] 2xl:text-[4.65rem] font-bold leading-[1.05] tracking-[-0.025em] uppercase text-white">
                   {exitingSlide.lines.map((line, idx) => (
                     <span
                       key={`${exitingSlide.id}-exit-${idx}`}
@@ -366,7 +366,7 @@ export default function HeroSection() {
               </div>
 
               {/* Headline */}
-              <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] xl:text-[4.15rem] font-bold leading-[1.05] tracking-[-0.025em] uppercase text-white">
+              <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] xl:text-[4.25rem] 2xl:text-[4.65rem] font-bold leading-[1.05] tracking-[-0.025em] uppercase text-white">
                 {currentSlide.lines.map((line, idx) => (
                   <span
                     key={`${currentSlide.id}-line-${idx}`}
@@ -383,7 +383,7 @@ export default function HeroSection() {
               {/* Short Description */}
               <p
                 style={getEnterBlockStyle(280)}
-                className="mt-4 max-w-lg text-sm sm:text-base md:text-[1.0625rem] text-slate-300 leading-relaxed font-normal will-change-[opacity,transform,filter]"
+                className="mt-4 max-w-lg xl:max-w-xl 2xl:max-w-2xl text-sm sm:text-base md:text-[1.0625rem] 2xl:text-lg text-slate-300 leading-relaxed font-normal will-change-[opacity,transform,filter]"
               >
                 {currentSlide.description}
               </p>
@@ -419,20 +419,20 @@ export default function HeroSection() {
           </div>
 
           {/* Right Column: Large Product Showcase with Continuous Preview-to-Featured Motion */}
-          <div className="lg:col-span-6 xl:col-span-6 relative flex items-center justify-center">
+          <div className="lg:col-span-6 relative flex items-center justify-center lg:justify-end">
             {/* Subtle Ambient Spotlight Behind Product */}
             <div
-              className="pointer-events-none absolute inset-0 m-auto h-[320px] w-[320px] sm:h-[420px] sm:w-[420px] lg:h-[480px] lg:w-[480px] rounded-full bg-[radial-gradient(circle_at_center,rgba(59,87,157,0.28)_0%,rgba(182,129,42,0.08)_48%,transparent_72%)] blur-2xl"
+              className="pointer-events-none absolute inset-0 m-auto h-[320px] w-[320px] sm:h-[420px] sm:w-[420px] lg:h-[500px] lg:w-[500px] 2xl:h-[580px] 2xl:w-[580px] rounded-full bg-[radial-gradient(circle_at_center,rgba(59,87,157,0.28)_0%,rgba(182,129,42,0.08)_48%,transparent_72%)] blur-2xl"
               aria-hidden="true"
             />
 
             <div
               ref={parallaxRef}
-              className="relative w-full flex items-center justify-center will-change-transform transition-transform duration-300 ease-out"
+              className="relative w-full flex items-center justify-center lg:justify-end will-change-transform transition-transform duration-300 ease-out"
             >
               <div
                 ref={stageRef}
-                className="relative w-full max-w-[420px] sm:max-w-[500px] lg:max-w-[580px] aspect-[4/3] overflow-hidden"
+                className="relative w-full max-w-[420px] sm:max-w-[500px] lg:max-w-[580px] xl:max-w-[640px] 2xl:max-w-[700px] aspect-[4/3] overflow-hidden"
               >
                 {SLIDES.map((slide, idx) => {
                   const isPreview = idx === nextIndex;

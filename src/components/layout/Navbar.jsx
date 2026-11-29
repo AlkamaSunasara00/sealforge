@@ -4,17 +4,26 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Phone, Menu, X, ArrowRight } from "lucide-react";
+import {
+  Phone,
+  Mail,
+  ArrowRight,
+  ArrowUpRight,
+  Home,
+  Layers,
+  ShieldCheck,
+  MessageSquare,
+} from "lucide-react";
 import { companyInfo } from "@/data/company";
 import Button from "@/components/common/Button";
 import logoBlue from "@/assets/logos/sealforge.svg";
 import logoWhite from "@/assets/logos/sealforge-white.svg";
 
 const NAV_LINKS = [
-  { label: "Home", href: "/" },
-  { label: "Products", href: "/products" },
-  { label: "About Us", href: "/about" },
-  { label: "Contact", href: "/contact" },
+  { label: "Home", sublabel: "Overview", href: "/", icon: Home },
+  { label: "Products", sublabel: "Seals, Pumps & Bearings", href: "/products", icon: Layers },
+  { label: "About Us", sublabel: "Company & Quality", href: "/about", icon: ShieldCheck },
+  { label: "Contact", sublabel: "Engineering Support", href: "/contact", icon: MessageSquare },
 ];
 
 const DARK_HERO_ROUTES = new Set(["/", "/products", "/about", "/about-us", "/contact"]);
@@ -51,6 +60,40 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevBodyTouchAction = document.body.style.touchAction;
+
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    document.body.style.touchAction = "none";
+    window.__lenis?.stop();
+
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onResize = () => {
+      if (mq.matches) setMobileMenuOpen(false);
+    };
+
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+
+    mq.addEventListener("change", onResize);
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.touchAction = prevBodyTouchAction;
+      window.__lenis?.start();
+      mq.removeEventListener("change", onResize);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileMenuOpen]);
+
   const isActiveLink = (href) => {
     if (href === "/") return pathname === "/";
     return pathname === href || pathname.startsWith(`${href}/`);
@@ -68,7 +111,7 @@ export default function Navbar() {
           aria-label="Main navigation"
           className={`w-full h-16 sm:h-[68px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             useSolidWhiteBar
-              ? "bg-white/75 backdrop-blur-sm border-b border-slate-200/70 shadow-[0_8px_28px_-12px_rgba(10,17,34,0.12)]"
+              ? "bg-white/92 backdrop-blur-md border-b border-slate-200/80 shadow-[0_8px_28px_-12px_rgba(10,17,34,0.14)]"
               : "bg-transparent border-b border-transparent shadow-none"
           }`}
         >
@@ -143,7 +186,7 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((open) => !open)}
-                className={`p-2 rounded-xl transition-colors cursor-pointer ${
+                className={`relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors duration-200 cursor-pointer ${
                   useSolidWhiteBar
                     ? "text-slate-800 hover:bg-slate-100"
                     : "text-white hover:bg-white/10"
@@ -151,53 +194,146 @@ export default function Navbar() {
                 aria-label="Toggle menu"
                 aria-expanded={mobileMenuOpen}
               >
-                {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                <span className="sr-only">Toggle navigation menu</span>
+                <div className="relative h-4 w-5">
+                  <span
+                    className={`absolute left-0 h-0.5 w-5 rounded-full bg-current transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      mobileMenuOpen ? "top-[7px] rotate-45" : "top-0 rotate-0"
+                    }`}
+                  />
+                  <span
+                    className={`absolute left-0 top-[7px] h-0.5 w-5 rounded-full bg-current transition-all duration-200 ${
+                      mobileMenuOpen ? "opacity-0 scale-x-50" : "opacity-100 scale-x-100"
+                    }`}
+                  />
+                  <span
+                    className={`absolute left-0 h-0.5 w-5 rounded-full bg-current transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      mobileMenuOpen ? "top-[7px] -rotate-45" : "top-[14px] rotate-0"
+                    }`}
+                  />
+                </div>
               </button>
             </div>
           </div>
 
-          {/* Mobile Navigation Drawer */}
-          {mobileMenuOpen && (
-            <div className="lg:hidden bg-white border-t border-slate-200 px-6 py-5 space-y-4 shadow-xl">
-              <div className="space-y-1">
-                {NAV_LINKS.map((link) => {
+          {/* Mobile Backdrop Overlay */}
+          <div
+            aria-hidden="true"
+            onClick={() => setMobileMenuOpen(false)}
+            className={`fixed inset-0 top-16 sm:top-[68px] z-40 lg:hidden bg-[#070d1c]/65 backdrop-blur-sm transition-opacity duration-300 ease-out ${
+              mobileMenuOpen
+                ? "opacity-100 pointer-events-auto"
+                : "opacity-0 pointer-events-none"
+            }`}
+          />
+
+          {/* Mobile Floating Navigation Drawer */}
+          <div
+            aria-hidden={!mobileMenuOpen}
+            className={`fixed inset-x-0 top-16 sm:top-[68px] z-50 lg:hidden px-3 pt-2.5 transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] origin-top ${
+              mobileMenuOpen
+                ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
+                : "opacity-0 -translate-y-3 scale-[0.98] pointer-events-none"
+            }`}
+          >
+            <div className="mx-auto max-w-lg overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_28px_60px_-15px_rgba(7,13,28,0.34)]">
+              {/* Staggered Modern Navigation Rows */}
+              <div className="p-3 space-y-1.5">
+                {NAV_LINKS.map((link, idx) => {
                   const active = isActiveLink(link.href);
+                  const Icon = link.icon;
                   return (
                     <Link
                       key={link.href}
                       href={link.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className={`block px-4 py-3 rounded-xl text-base font-bold transition-colors ${
+                      style={{
+                        transitionDelay: mobileMenuOpen ? `${idx * 45}ms` : "0ms",
+                      }}
+                      className={`group flex items-center justify-between gap-3 rounded-2xl px-3.5 py-3 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        mobileMenuOpen
+                          ? "opacity-100 translate-y-0"
+                          : "opacity-0 -translate-y-2"
+                      } ${
                         active
-                          ? "bg-[#253664]/8 text-[#253664]"
-                          : "text-slate-800 hover:text-[#253664] hover:bg-slate-50"
+                          ? "bg-[#253664] text-white shadow-[0_12px_26px_-10px_rgba(37,54,100,0.48)]"
+                          : "text-slate-900 hover:bg-slate-100/80"
                       }`}
                     >
-                      {link.label}
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <span
+                          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 ${
+                            active
+                              ? "bg-white/12 text-bronze-300"
+                              : "bg-slate-100 text-[#253664] group-hover:bg-white group-hover:shadow-xs"
+                          }`}
+                        >
+                          <Icon className="w-[18px] h-[18px]" />
+                        </span>
+                        <div className="min-w-0">
+                          <span className="flex items-center gap-2 text-sm font-bold tracking-tight leading-tight">
+                            <span>{link.label}</span>
+                            {active && (
+                              <span
+                                aria-hidden="true"
+                                className="h-1.5 w-1.5 rounded-full bg-bronze-400"
+                              />
+                            )}
+                          </span>
+                          <span
+                            className={`block text-[11px] mt-0.5 truncate ${
+                              active ? "text-white/70" : "text-slate-500"
+                            }`}
+                          >
+                            {link.sublabel}
+                          </span>
+                        </div>
+                      </div>
+
+                      <span
+                        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-all duration-200 group-hover:translate-x-0.5 ${
+                          active
+                            ? "bg-white/12 text-white"
+                            : "text-slate-400 group-hover:text-[#253664]"
+                        }`}
+                      >
+                        <ArrowUpRight className="w-4 h-4" />
+                      </span>
                     </Link>
                   );
                 })}
               </div>
 
-              <div className="pt-3 border-t border-slate-100 space-y-3">
+              {/* Action Dock */}
+              <div className="border-t border-slate-200/80 bg-slate-50/90 p-3.5 space-y-2.5">
                 <Link
                   href="/contact#conversation"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-bold text-white bg-[#253664] hover:bg-[#1c2a4f] rounded-xl shadow"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-bold text-white bg-[#253664] hover:bg-[#1c2a4f] rounded-2xl shadow-[0_12px_24px_-10px_rgba(37,54,100,0.45)] transition-colors"
                 >
                   <span>Request a Quote</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 text-bronze-300" />
                 </Link>
-                <a
-                  href={`tel:${companyInfo.phone.replace(/\s+/g, "")}`}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-bold text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl font-mono"
-                >
-                  <Phone className="w-4 h-4 text-[#253664]" />
-                  <span>{companyInfo.phoneDisplay}</span>
-                </a>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <a
+                    href={`tel:${companyInfo.phone.replace(/\s+/g, "")}`}
+                    className="inline-flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-bold text-slate-800 bg-white hover:bg-slate-100 border border-slate-200/80 rounded-xl transition-colors"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-bronze-600 shrink-0" />
+                    <span className="truncate font-mono">{companyInfo.phoneDisplay}</span>
+                  </a>
+                  <a
+                    href={`mailto:${companyInfo.email}`}
+                    className="inline-flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-bold text-slate-800 bg-white hover:bg-slate-100 border border-slate-200/80 rounded-xl transition-colors"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-bronze-600 shrink-0" />
+                    <span className="truncate">Email Sales</span>
+                  </a>
+                </div>
               </div>
             </div>
-          )}
+          </div>
         </nav>
       </header>
     </>

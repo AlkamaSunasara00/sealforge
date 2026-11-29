@@ -16,6 +16,7 @@ export default function SmoothScrollProvider({ children }) {
       smoothWheel: true,
       anchors: true,
     });
+    window.__lenis = lenis;
 
     let rafId;
     function raf(time) {
@@ -27,6 +28,7 @@ export default function SmoothScrollProvider({ children }) {
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      if (window.__lenis === lenis) delete window.__lenis;
       lenis.destroy();
     };
   }, []);

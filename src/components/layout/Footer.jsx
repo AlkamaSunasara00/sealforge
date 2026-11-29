@@ -54,31 +54,25 @@ export default function Footer() {
       {/* 3. Footer Content */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-14 lg:pt-16 pb-6 sm:pb-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12">
-          {/* Column 1: Brand, Tagline, Mission & Copyright */}
-          <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
-            <div className="space-y-5">
-              <div className="space-y-3">
-                <Link href="/" className="inline-block">
-                  <div className="h-10 sm:h-11 w-auto flex items-center">
-                    <Image
-                      src={logoWhite}
-                      alt="SealForge"
-                      className="h-9 sm:h-10 w-auto object-contain"
-                    />
-                  </div>
-                </Link>
-                <p className="text-xs font-mono font-bold text-amber-400 uppercase tracking-widest block">
-                  {companyInfo.tagline}
-                </p>
-              </div>
-
-              <p className="text-sm text-slate-300 leading-relaxed max-w-md font-normal">
-                Specialized Indian manufacturers of high-integrity mechanical seals, water-lubricated cutlass sleeve bearings, and corrosive-service chemical pumps engineered for severe operating environments.
+          {/* Column 1: Brand, Tagline & Mission */}
+          <div className="lg:col-span-5 space-y-5">
+            <div className="space-y-3">
+              <Link href="/" className="inline-block">
+                <div className="h-10 sm:h-11 w-auto flex items-center">
+                  <Image
+                    src={logoWhite}
+                    alt="SealForge"
+                    className="h-9 sm:h-10 w-auto object-contain"
+                  />
+                </div>
+              </Link>
+              <p className="text-xs font-mono font-bold text-amber-400 uppercase tracking-widest block">
+                {companyInfo.tagline}
               </p>
             </div>
 
-            <p className="pt-2 text-xs text-slate-400 font-mono">
-              © {new Date().getFullYear()} SealForge Engineering. All Rights Reserved.
+            <p className="text-sm text-slate-300 leading-relaxed max-w-md font-normal">
+              Specialized Indian manufacturers of high-integrity mechanical seals, water-lubricated cutlass sleeve bearings, and corrosive-service chemical pumps engineered for severe operating environments.
             </p>
           </div>
 
@@ -170,15 +164,42 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Signature Architectural Accent: Brightened Watermark with Smooth Bottom Fade */}
-      <div className="relative z-10 w-full overflow-hidden select-none pointer-events-none mt-2 sm:mt-4 h-[11.5vw] sm:h-[12.6vw] flex items-start justify-center">
-        {/* Brightened Watermark Text with Smooth Bottom Fade */}
-        <div className="w-full text-center font-black tracking-tight text-[16vw] sm:text-[18vw] leading-none uppercase text-white/55 -mt-1 sm:-mt-1.5 [mask-image:linear-gradient(to_bottom,rgba(0,0,0,1)_0%,rgba(0,0,0,0.7)_40%,rgba(0,0,0,0)_88%)] [-webkit-mask-image:linear-gradient(to_bottom,rgba(0,0,0,1)_0%,rgba(0,0,0,0.7)_40%,rgba(0,0,0,0)_88%)]">
-          SEALFORGE
+      {/* Copyright Bar Directly Above Watermark */}
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-3 sm:pb-4">
+        <div className="border-t border-white/10 pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+          <p className="text-xs text-slate-400 font-mono">
+            © {new Date().getFullYear()} SealForge Engineering. All Rights Reserved.
+          </p>
+          <p className="text-[11px] font-mono uppercase tracking-widest text-slate-500">
+            Mumbai, Maharashtra · India
+          </p>
         </div>
+      </div>
+
+      {/* Signature Architectural Accent: Full-Width Stretched Watermark with Smooth Bottom Fade */}
+      <div className="relative z-10 w-full overflow-hidden select-none pointer-events-none px-2 sm:px-4">
+        <svg
+          viewBox="0 0 1000 170"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="w-full h-[18vw] sm:h-[19vw] block text-white/55 [mask-image:linear-gradient(to_bottom,rgba(0,0,0,1)_0%,rgba(0,0,0,0.75)_48%,rgba(0,0,0,0)_96%)] [-webkit-mask-image:linear-gradient(to_bottom,rgba(0,0,0,1)_0%,rgba(0,0,0,0.75)_48%,rgba(0,0,0,0)_96%)]"
+        >
+          <text
+            x="500"
+            y="144"
+            textAnchor="middle"
+            textLength="990"
+            lengthAdjust="spacingAndGlyphs"
+            fontSize="160"
+            fontWeight="900"
+            fill="currentColor"
+          >
+            SEALFORGE
+          </text>
+        </svg>
 
         {/* Seamless Bottom Edge Dissolve */}
-        <div className="absolute inset-x-0 bottom-0 h-10 sm:h-16 bg-gradient-to-t from-[#070d1c] to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-0 h-8 sm:h-14 bg-gradient-to-t from-[#070d1c] to-transparent pointer-events-none" />
       </div>
     </footer>
   );

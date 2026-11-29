@@ -73,10 +73,10 @@ const systems = [
 function ProductCard({ sys, index }) {
   return (
     <article
-      className="lg:sticky"
-      style={{ top: `calc(84px + ${index * 14}px)` }}
+      className="sticky"
+      style={{ top: `calc(74px + ${index * 12}px)`, zIndex: index + 1 }}
     >
-      <div className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 shadow-[0_20px_50px_-20px_rgba(10,17,34,0.16)] transition-all duration-300 hover:shadow-[0_28px_60px_-20px_rgba(10,17,34,0.22)]">
+      <div className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 shadow-[0_20px_50px_-20px_rgba(10,17,34,0.18)] transition-all duration-300 hover:shadow-[0_28px_60px_-20px_rgba(10,17,34,0.24)]">
         {/* Subtle top brand accent hairline */}
         <div
           aria-hidden="true"
@@ -84,33 +84,40 @@ function ProductCard({ sys, index }) {
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          {/* Left: Full-Height Flush Studio Product Stage */}
-          <div className="lg:col-span-5 relative min-h-[240px] sm:min-h-[280px] lg:min-h-[380px] bg-[radial-gradient(ellipse_at_50%_40%,#ffffff_0%,#f2f6fc_65%,#e6eef9_100%)] border-b lg:border-b-0 lg:border-r border-slate-200/80 flex items-center justify-center p-4 sm:p-6 overflow-hidden">
+          {/* Left: Studio Product Stage */}
+          <div className="lg:col-span-5 relative min-h-[220px] sm:min-h-[280px] lg:min-h-[450px] xl:min-h-[490px] bg-[radial-gradient(ellipse_at_50%_40%,#ffffff_0%,#f2f6fc_65%,#e6eef9_100%)] border-b lg:border-b-0 lg:border-r border-slate-200/80 flex items-center justify-center p-4 sm:p-6 lg:p-8 overflow-hidden">
+            {/* Division Stack Badge */}
+            <span className="absolute top-3 left-3 sm:top-4 sm:left-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-[#253664] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-bronze-300 shadow-xs">
+              <span>{sys.code}</span>
+              <span className="text-white/40">·</span>
+              <span className="text-white">{sys.standardTag}</span>
+            </span>
+
             {/* Ambient floor shadow */}
             <div
               aria-hidden="true"
               className="absolute left-1/2 bottom-[8%] h-4 sm:h-5 w-3/5 -translate-x-1/2 rounded-[50%] bg-brand-950/15 blur-xl transition-all duration-500 group-hover:w-[55%] group-hover:bg-brand-950/20"
             />
-            <div className="relative w-full h-52 sm:h-64 lg:h-full lg:min-h-[320px] transition-transform duration-500 ease-out group-hover:-translate-y-1 group-hover:scale-[1.03]">
+            <div className="relative w-full h-48 sm:h-64 lg:h-full lg:min-h-[390px] xl:min-h-[430px] transition-transform duration-500 ease-out group-hover:-translate-y-1 group-hover:scale-[1.03]">
               <Image
                 src={sys.productImage}
                 alt={sys.name}
                 fill
-                sizes="(max-width: 640px) 92vw, (max-width: 1024px) 84vw, 480px"
+                sizes="(max-width: 640px) 92vw, (max-width: 1024px) 84vw, 540px"
                 className="object-contain drop-shadow-[0_18px_28px_rgba(10,17,34,0.16)]"
               />
             </div>
           </div>
 
           {/* Right: Narrative, Specs & Actions */}
-          <div className="lg:col-span-7 p-5 sm:p-7 lg:p-9 flex flex-col justify-between space-y-5">
+          <div className="lg:col-span-7 p-5 sm:p-7 lg:p-10 xl:p-11 flex flex-col justify-between space-y-5 sm:space-y-6">
             <div>
-              <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-mono font-bold tracking-widest uppercase text-bronze-600">
+              <div className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-mono font-bold tracking-widest uppercase text-bronze-600">
                 <span className="w-1.5 h-1.5 rounded-full bg-bronze-600" />
                 <span>{sys.eyebrow}</span>
               </div>
 
-              <h3 className="mt-1.5 text-xl sm:text-2xl lg:text-[1.75rem] font-bold tracking-tight text-brand-950 uppercase leading-tight">
+              <h3 className="mt-1 text-lg sm:text-2xl lg:text-[1.75rem] font-bold tracking-tight text-brand-950 uppercase leading-tight">
                 {sys.name}
               </h3>
 
@@ -118,21 +125,21 @@ function ProductCard({ sys, index }) {
                 {sys.tagline}
               </p>
 
-              <p className="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3 sm:line-clamp-none">
                 {sys.summary}
               </p>
 
-              {/* Specs Matrix — Responsive 2x2 on mobile/tablet, 4-col on desktop */}
-              <dl className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
+              {/* Specs Matrix — Compact 2x2 on mobile, 4-col on tablet/desktop */}
+              <dl className="mt-3.5 sm:mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
                 {sys.specs.map((sp) => (
                   <div
                     key={sp.label}
-                    className="rounded-xl bg-slate-50 border border-slate-200/80 px-2.5 sm:px-3 py-2.5"
+                    className="rounded-xl bg-slate-50 border border-slate-200/80 px-2.5 sm:px-3 py-2 sm:py-2.5"
                   >
-                    <dt className="text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-500 truncate">
+                    <dt className="text-[9px] sm:text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-500 truncate">
                       {sp.label}
                     </dt>
-                    <dd className="mt-0.5 text-xs sm:text-[13px] font-bold text-brand-950 leading-snug">
+                    <dd className="mt-0.5 text-[11px] sm:text-[13px] font-bold text-brand-950 leading-snug">
                       {sp.val}
                     </dd>
                   </div>
@@ -141,14 +148,14 @@ function ProductCard({ sys, index }) {
             </div>
 
             {/* Action Footer */}
-            <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+            <div className="pt-3 sm:pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
               <Button variant="primary" href={sys.ctaHref}>
                 {sys.ctaLabel}
               </Button>
 
               <Link
                 href={`/contact?product=${encodeURIComponent(sys.name)}`}
-                className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-brand-700 hover:text-brand-950 transition-colors self-start sm:self-auto"
+                className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-mono font-bold uppercase tracking-wider text-brand-700 hover:text-brand-950 transition-colors"
               >
                 <span>Request Datasheet</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -184,7 +191,7 @@ export default function ProductPortfolio() {
           </div>
         </Reveal>
 
-        <div className="mt-10 sm:mt-12 flex flex-col gap-8 sm:gap-10 lg:gap-12">
+        <div className="mt-8 sm:mt-10 lg:mt-12 flex flex-col gap-6 sm:gap-8 lg:gap-12 pb-4 sm:pb-6 lg:pb-0">
           {systems.map((sys, i) => (
             <ProductCard key={sys.id} sys={sys} index={i} />
           ))}

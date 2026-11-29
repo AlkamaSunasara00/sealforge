@@ -78,14 +78,15 @@ export default function EngineeringStory() {
 
         {/* Expanding Panels */}
         <Reveal delay={150}>
-          <ul className="flex h-[28rem] sm:h-[30rem] lg:h-[26rem] flex-col gap-2.5 sm:gap-3 lg:flex-row">
+          <ul className="flex h-[40rem] sm:h-[42rem] lg:h-[28rem] flex-col gap-2.5 sm:gap-3 lg:flex-row">
             {steps.map((st, i) => {
               const on = i === active;
+              const paramList = st.parameters.split(" • ");
               return (
                 <li
                   key={st.step}
                   className={`min-h-0 min-w-0 basis-0 transition-[flex-grow] duration-500 ease-[cubic-bezier(0.22,0.8,0.2,1)] motion-reduce:transition-none ${
-                    on ? "grow-[4.5]" : "grow"
+                    on ? "grow-[5] lg:grow-[4.5]" : "grow"
                   }`}
                 >
                   <article
@@ -94,7 +95,11 @@ export default function EngineeringStory() {
                     onMouseEnter={() => setActive(i)}
                     onFocus={() => setActive(i)}
                     onClick={() => setActive(i)}
-                    className="group relative h-full w-full cursor-pointer overflow-hidden rounded-2xl bg-slate-950 outline-none ring-offset-2 ring-offset-slate-50 focus-visible:ring-2 focus-visible:ring-brand-700 shadow-md"
+                    className={`group relative h-full w-full cursor-pointer overflow-hidden rounded-2xl bg-slate-950 outline-none ring-offset-2 ring-offset-slate-50 focus-visible:ring-2 focus-visible:ring-brand-700 shadow-lg transition-all duration-300 ${
+                      on
+                        ? "ring-1 ring-bronze-400/50 shadow-[0_24px_50px_-20px_rgba(10,17,34,0.45)]"
+                        : "ring-1 ring-white/10"
+                    }`}
                   >
                     {/* Background Photography */}
                     <Image
@@ -111,49 +116,49 @@ export default function EngineeringStory() {
                     {/* Gradient Overlay for Readability */}
                     <div
                       aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/60 to-slate-950/30"
+                      className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/65 to-slate-950/30"
                     />
 
                     {/* Collapsed Dimming */}
                     <div
                       aria-hidden="true"
                       className={`absolute inset-0 bg-slate-950 transition-opacity duration-500 motion-reduce:transition-none ${
-                        on ? "opacity-0" : "opacity-45 group-hover:opacity-20"
+                        on ? "opacity-0" : "opacity-50 group-hover:opacity-25"
                       }`}
                     />
 
                     {/* Collapsed State Minimal Tab Display */}
                     <div
                       aria-hidden="true"
-                      className={`absolute inset-0 flex items-center justify-between px-5 transition-opacity duration-200 motion-reduce:transition-none lg:flex-col lg:items-center lg:justify-between lg:py-7 lg:px-0 ${
+                      className={`absolute inset-0 flex items-center justify-between px-4 sm:px-6 transition-opacity duration-200 motion-reduce:transition-none lg:flex-col lg:items-center lg:justify-between lg:py-7 lg:px-0 ${
                         on ? "pointer-events-none opacity-0" : "opacity-100 delay-150"
                       }`}
                     >
-                      <span className="font-mono text-xs font-bold text-bronze-300">
+                      <span className="inline-flex items-center justify-center rounded-lg bg-white/10 backdrop-blur-xs border border-white/15 px-2.5 py-1 font-mono text-xs font-bold text-bronze-300">
                         {st.step}
                       </span>
                       <span className="text-xs sm:text-sm font-mono font-bold tracking-wider uppercase text-white lg:[writing-mode:vertical-rl] lg:rotate-180">
                         {st.short}
                       </span>
-                      <span className="w-1.5 h-1.5 rounded-full bg-white/40 group-hover:bg-amber-300 transition-colors" />
+                      <span className="w-2 h-2 rounded-full bg-white/40 group-hover:bg-bronze-400 transition-colors" />
                     </div>
 
                     {/* Expanded State Clean Editorial Content */}
                     <div
-                      className={`absolute inset-0 flex flex-col justify-between p-6 sm:p-7 lg:p-8 text-white transition-[opacity,transform] duration-400 ease-out motion-reduce:transition-none ${
+                      className={`absolute inset-0 flex flex-col justify-between p-5 sm:p-7 lg:p-8 text-white transition-[opacity,transform] duration-400 ease-out motion-reduce:transition-none ${
                         on
                           ? "translate-y-0 opacity-100 delay-150 motion-reduce:delay-0"
                           : "pointer-events-none translate-y-3 opacity-0"
                       }`}
                     >
                       {/* Top Header Tag */}
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-bronze-300">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="inline-flex items-center gap-2 rounded-full bg-[#070d1c]/65 backdrop-blur-md border border-white/15 px-3 py-1">
+                          <span className="font-mono text-[11px] font-bold text-bronze-300">
                             STEP {st.step}
                           </span>
-                          <span className="text-white/40 font-mono text-xs">•</span>
-                          <span className="text-xs font-mono uppercase tracking-wider text-slate-300">
+                          <span className="text-white/35 font-mono text-xs">•</span>
+                          <span className="text-[11px] font-mono uppercase tracking-wider text-slate-200">
                             {st.phase}
                           </span>
                         </div>
@@ -161,7 +166,7 @@ export default function EngineeringStory() {
 
                       {/* Main Narrative */}
                       <div className="space-y-3 max-w-xl">
-                        <h3 className="text-2xl sm:text-3xl font-bold uppercase tracking-tight text-white leading-tight">
+                        <h3 className="text-xl sm:text-3xl font-bold uppercase tracking-tight text-white leading-tight">
                           {st.title}
                         </h3>
 
@@ -169,9 +174,16 @@ export default function EngineeringStory() {
                           {st.description}
                         </p>
 
-                        {/* Subtle Focal Parameters Text */}
-                        <div className="pt-2 text-xs font-mono text-slate-300 font-medium">
-                          {st.parameters}
+                        {/* Parameter Pills */}
+                        <div className="pt-1 flex flex-wrap gap-1.5 sm:gap-2">
+                          {paramList.map((param) => (
+                            <span
+                              key={param}
+                              className="inline-flex items-center rounded-lg bg-white/10 backdrop-blur-xs border border-white/15 px-2.5 py-1 text-[10px] sm:text-[11px] font-mono font-medium text-slate-200"
+                            >
+                              {param}
+                            </span>
+                          ))}
                         </div>
                       </div>
                     </div>

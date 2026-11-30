@@ -36,9 +36,9 @@ export default function MaterialsGuideSection() {
 
         {/* Clean Tabbed Reference Console */}
         <Reveal delay={80}>
-          <div className="rounded-3xl bg-slate-50/70 border border-slate-200/90 p-5 sm:p-8 lg:p-10 space-y-8">
-            {/* Tab Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+          <div className="rounded-3xl bg-slate-50/70 border border-slate-200/90 p-4 sm:p-8 lg:p-10 space-y-6 sm:space-y-8">
+            {/* Highlighted Tab Bar */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-200">
               <div>
                 <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-bronze-600 block">
                   Catalogue Technical Reference
@@ -48,34 +48,129 @@ export default function MaterialsGuideSection() {
                 </h3>
               </div>
 
-              <div className="inline-flex items-center gap-1.5 p-1 rounded-xl bg-white border border-slate-200 self-start sm:self-auto">
+              <div
+                role="tablist"
+                aria-label="Material guide categories"
+                className="w-full md:w-auto grid grid-cols-2 md:inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-200/75 border border-slate-300/60 shadow-inner"
+              >
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={activeTab === "faces"}
                   onClick={() => setActiveTab("faces")}
-                  className={`px-4 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                  className={`flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${
                     activeTab === "faces"
-                      ? "bg-[#253664] text-white shadow-xs"
-                      : "text-slate-600 hover:text-brand-950 hover:bg-slate-50"
+                      ? "bg-[#253664] text-white shadow-[0_8px_20px_-6px_rgba(37,54,100,0.45)]"
+                      : "text-slate-700 hover:text-brand-950 hover:bg-white/75"
                   }`}
                 >
-                  Primary Faces
+                  <span
+                    aria-hidden="true"
+                    className={`h-1.5 w-1.5 rounded-full shrink-0 transition-colors ${
+                      activeTab === "faces" ? "bg-bronze-400" : "bg-slate-400/60"
+                    }`}
+                  />
+                  <span className="truncate">Primary Faces</span>
+                  <span
+                    className={`hidden sm:inline-flex items-center justify-center rounded-md px-1.5 py-0.5 text-[10px] tabular-nums ${
+                      activeTab === "faces"
+                        ? "bg-white/15 text-bronze-200"
+                        : "bg-white/80 text-slate-500"
+                    }`}
+                  >
+                    {materialGuide.primaryFaces.length}
+                  </span>
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={activeTab === "elastomers"}
                   onClick={() => setActiveTab("elastomers")}
-                  className={`px-4 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                  className={`flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${
                     activeTab === "elastomers"
-                      ? "bg-[#253664] text-white shadow-xs"
-                      : "text-slate-600 hover:text-brand-950 hover:bg-slate-50"
+                      ? "bg-[#253664] text-white shadow-[0_8px_20px_-6px_rgba(37,54,100,0.45)]"
+                      : "text-slate-700 hover:text-brand-950 hover:bg-white/75"
                   }`}
                 >
-                  Secondary Elastomers
+                  <span
+                    aria-hidden="true"
+                    className={`h-1.5 w-1.5 rounded-full shrink-0 transition-colors ${
+                      activeTab === "elastomers" ? "bg-bronze-400" : "bg-slate-400/60"
+                    }`}
+                  />
+                  <span className="truncate">Elastomers</span>
+                  <span
+                    className={`hidden sm:inline-flex items-center justify-center rounded-md px-1.5 py-0.5 text-[10px] tabular-nums ${
+                      activeTab === "elastomers"
+                        ? "bg-white/15 text-bronze-200"
+                        : "bg-white/80 text-slate-500"
+                    }`}
+                  >
+                    {materialGuide.secondaryElastomers.length}
+                  </span>
                 </button>
               </div>
             </div>
 
-            {/* Table Content */}
-            <div className="overflow-x-auto rounded-2xl bg-white border border-slate-200">
+            {/* Mobile Card List (Zero horizontal table scrolling on phones) */}
+            <div className="md:hidden rounded-2xl bg-white border border-slate-200 divide-y divide-slate-200/80 overflow-hidden">
+              {activeTab === "faces"
+                ? materialGuide.primaryFaces.map((f, i) => (
+                    <div key={i} className="p-4 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-sm font-bold text-brand-950">
+                          {f.name}
+                        </span>
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#253664]/8 text-[#253664]">
+                          Face
+                        </span>
+                      </div>
+                      <div className="space-y-1.5 text-xs leading-relaxed">
+                        <p className="text-slate-700">
+                          <span className="font-mono font-bold uppercase text-[10px] tracking-wider text-slate-400 mr-1.5">
+                            Advantages:
+                          </span>
+                          {f.advantages}
+                        </p>
+                        <p className="text-slate-600">
+                          <span className="font-mono font-bold uppercase text-[10px] tracking-wider text-slate-400 mr-1.5">
+                            Services:
+                          </span>
+                          {f.applications}
+                        </p>
+                      </div>
+                    </div>
+                  ))
+                : materialGuide.secondaryElastomers.map((el, i) => (
+                    <div key={i} className="p-4 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-sm font-bold text-brand-950">
+                          {el.name}
+                        </span>
+                        <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-bronze-50 text-bronze-700 border border-bronze-200/80 shrink-0">
+                          {el.temp}
+                        </span>
+                      </div>
+                      <div className="space-y-1.5 text-xs leading-relaxed">
+                        <p className="text-slate-700">
+                          <span className="font-mono font-bold uppercase text-[10px] tracking-wider text-slate-400 mr-1.5">
+                            Compatibility:
+                          </span>
+                          {el.compatibility}
+                        </p>
+                        <p className="text-slate-500">
+                          <span className="font-mono font-bold uppercase text-[10px] tracking-wider text-slate-400 mr-1.5">
+                            Limitation:
+                          </span>
+                          {el.limitation}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+            </div>
+
+            {/* Desktop & Tablet Table Content */}
+            <div className="hidden md:block overflow-x-auto rounded-2xl bg-white border border-slate-200">
               {activeTab === "faces" ? (
                 <table className="w-full text-left text-xs sm:text-sm border-collapse min-w-[640px]">
                   <thead>

@@ -149,12 +149,12 @@ export default function ApplicationsSection() {
           </div>
         </Reveal>
 
-        {/* Responsive 6-Sector Selector Grid (All tabs visible on mobile, tablet & desktop) */}
+        {/* Compact Segmented Pill Tabs (All 6 sectors visible on mobile, tablet & desktop) */}
         <Reveal delay={60}>
           <div
             role="tablist"
             aria-label="Industrial sectors"
-            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3 mb-8"
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 rounded-2xl bg-slate-100/90 p-1.5 border border-slate-200/80 mb-8"
           >
             {sectors.map((s, i) => {
               const Icon = s.icon;
@@ -166,42 +166,18 @@ export default function ApplicationsSection() {
                   role="tab"
                   aria-selected={on}
                   onClick={() => setActive(i)}
-                  className={`group relative flex items-center lg:flex-col lg:items-stretch lg:justify-between gap-2.5 lg:gap-3 rounded-xl lg:rounded-2xl border px-3 py-2.5 sm:px-3.5 sm:py-3 lg:p-4 text-left transition-all duration-300 cursor-pointer ${
+                  className={`group flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer ${
                     on
-                      ? "bg-[#253664] border-[#253664] text-white shadow-[0_10px_24px_-10px_rgba(37,54,100,0.45)]"
-                      : "bg-slate-50/80 border-slate-200/80 text-brand-950 hover:bg-white hover:border-brand-300 hover:shadow-sm"
+                      ? "bg-[#253664] text-white shadow-sm"
+                      : "text-slate-600 hover:text-brand-950 hover:bg-white/80"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 shrink-0 lg:w-full">
-                    <span
-                      className={`inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg transition-colors duration-300 ${
-                        on
-                          ? "bg-white/10 text-bronze-300"
-                          : "bg-white text-brand-700 border border-slate-200/80 group-hover:text-bronze-600"
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                    </span>
-                    <span
-                      className={`hidden lg:inline text-[11px] font-mono font-bold tracking-wider transition-colors ${
-                        on ? "text-bronze-300" : "text-slate-400"
-                      }`}
-                    >
-                      0{i + 1}
-                    </span>
-                  </div>
-
-                  <div className="min-w-0 flex-1 flex items-center justify-between gap-1.5 lg:block">
-                    <span className="block truncate text-xs sm:text-sm font-bold tracking-tight leading-snug">
-                      {s.shortName}
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className={`h-1.5 w-1.5 rounded-full shrink-0 lg:hidden transition-colors ${
-                        on ? "bg-bronze-400" : "bg-transparent"
-                      }`}
-                    />
-                  </div>
+                  <Icon
+                    className={`w-4 h-4 shrink-0 transition-colors ${
+                      on ? "text-bronze-300" : "text-slate-400 group-hover:text-bronze-600"
+                    }`}
+                  />
+                  <span className="truncate">{s.shortName}</span>
                 </button>
               );
             })}

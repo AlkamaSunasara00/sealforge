@@ -165,7 +165,7 @@ export default function Footer() {
       </div>
 
       {/* Copyright Bar Directly Above Watermark */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-3 sm:pb-4">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-2 sm:pb-3">
         <div className="border-t border-white/10 pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
           <p className="text-xs text-slate-400 font-mono">
             © {new Date().getFullYear()} SealForge Engineering. All Rights Reserved.
@@ -176,21 +176,22 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Signature Architectural Accent: Full-Width Stretched Watermark with Smooth Bottom Fade */}
-      <div className="relative z-10 w-full overflow-hidden select-none pointer-events-none px-2 sm:px-4">
+      {/* Signature Architectural Accent: Mobile Stretched SVG + Desktop Natural Full-Width Typography */}
+      <div className="relative z-10 w-full overflow-hidden select-none pointer-events-none h-[13.5vw] sm:h-[11.8vw] px-3 sm:px-6 lg:px-8">
+        {/* Mobile: Full-width stretched tall watermark */}
         <svg
-          viewBox="0 0 1000 170"
+          viewBox="0 0 1000 140"
           preserveAspectRatio="none"
           aria-hidden="true"
-          className="w-full h-[18vw] sm:h-[19vw] block text-white/55 [mask-image:linear-gradient(to_bottom,rgba(0,0,0,1)_0%,rgba(0,0,0,0.75)_48%,rgba(0,0,0,0)_96%)] [-webkit-mask-image:linear-gradient(to_bottom,rgba(0,0,0,1)_0%,rgba(0,0,0,0.75)_48%,rgba(0,0,0,0)_96%)]"
+          className="sm:hidden w-full h-[21vw] block text-white/55 [mask-image:linear-gradient(to_bottom,rgba(0,0,0,1)_0%,rgba(0,0,0,0.7)_42%,rgba(0,0,0,0)_88%)] [-webkit-mask-image:linear-gradient(to_bottom,rgba(0,0,0,1)_0%,rgba(0,0,0,0.7)_42%,rgba(0,0,0,0)_88%)]"
         >
           <text
             x="500"
-            y="144"
+            y="130"
             textAnchor="middle"
             textLength="990"
             lengthAdjust="spacingAndGlyphs"
-            fontSize="160"
+            fontSize="165"
             fontWeight="900"
             fill="currentColor"
           >
@@ -198,8 +199,13 @@ export default function Footer() {
           </text>
         </svg>
 
+        {/* Tablet & Desktop: Natural un-stretched full-width proportions with side breathing room */}
+        <div className="hidden sm:block w-full text-center font-black tracking-tight text-[17.2vw] leading-none uppercase text-white/55 -mt-1.5 [mask-image:linear-gradient(to_bottom,rgba(0,0,0,1)_0%,rgba(0,0,0,0.7)_40%,rgba(0,0,0,0)_88%)] [-webkit-mask-image:linear-gradient(to_bottom,rgba(0,0,0,1)_0%,rgba(0,0,0,0.7)_40%,rgba(0,0,0,0)_88%)]">
+          SEALFORGE
+        </div>
+
         {/* Seamless Bottom Edge Dissolve */}
-        <div className="absolute inset-x-0 bottom-0 h-8 sm:h-14 bg-gradient-to-t from-[#070d1c] to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-0 h-6 sm:h-12 bg-gradient-to-t from-[#070d1c] to-transparent pointer-events-none" />
       </div>
     </footer>
   );

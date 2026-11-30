@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ClipboardList, PackageCheck, Ruler } from "lucide-react";
+import { ClipboardList, Layers, PackageCheck, Ruler } from "lucide-react";
 
 import { selectionSteps } from "@/data/about";
 import Button from "@/components/common/Button";
@@ -22,207 +21,166 @@ const stepVisuals = [
   },
   {
     label: "Material compatibility",
+    icon: Layers,
     image: compatibilityImg,
     alt: "Sealing faces, an elastomer bellows, and a polymer sample on an engineering workbench",
+    fields: ["SSiC / Carbon / TC", "FKM / EPDM / FFKM", "PVDF / PFA"],
   },
   {
     label: "Dimensional verification",
     icon: Ruler,
     image: dimensionalImg,
     alt: "A seal ring being measured with a caliper beside a cross-section drawing",
+    fields: ["EN 12756", "ISO 5199", "ANSI B73.1"],
   },
   {
     label: "Dispatch & technical support",
     icon: PackageCheck,
     image: dispatchImg,
     alt: "SealForge quality inspection and industrial dispatch packaging",
-    fields: ["Dispatch", "Technical documentation", "Application support"],
+    fields: ["Hydrostatic QC", "MTC & Drawings", "Commissioning Backup"],
   },
 ];
 
-function StepVisual({ visual }) {
-  const Icon = visual.icon;
-
-  return (
-    <figure className="relative m-0 min-h-[144px] overflow-hidden rounded-xl border border-[#E8DFD2] bg-[#F5F1EA] p-3.5">
-      <figcaption className="relative z-10 flex items-center gap-2 text-xs font-semibold text-brand-950">
-        {Icon && (
-          <Icon aria-hidden="true" className="h-4 w-4 text-bronze-700" />
-        )}
-        {visual.label}
-      </figcaption>
-
-      {visual.image && (
-        <div className="relative mt-2.5 aspect-[4/3] overflow-hidden rounded-lg bg-[#0D1625]">
-          <Image
-            src={visual.image}
-            alt={visual.alt}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 280px"
-            className="object-cover"
-          />
-        </div>
-      )}
-
-      {visual.fields && (
-        <ul className="mt-3 grid grid-cols-2 gap-1.5">
-          {visual.fields.map((field) => (
-            <li
-              key={field}
-              className="flex min-h-8 items-center rounded-md border border-[#E8DFD2] bg-[#FFFDFA] px-2 py-1 text-[11px] leading-snug text-steel-700"
-            >
-              {field}
-            </li>
-          ))}
-        </ul>
-      )}
-    </figure>
-  );
-}
-
 export default function AboutProcess() {
-  const workflowRef = useRef(null);
-  const [isVisible, setIsVisible] = useState(false);
-  const hasSteps = selectionSteps.length > 0;
-  const showDesktopTrack = selectionSteps.length > 1;
-
-  useEffect(() => {
-    const workflow = workflowRef.current;
-    if (!workflow) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-
-        setIsVisible(true);
-        observer.disconnect();
-      },
-      { rootMargin: "0px 0px -10% 0px" },
-    );
-
-    observer.observe(workflow);
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <section
       aria-labelledby="about-process-heading"
-      className="border-b border-[#E8DFD2] bg-white py-12 sm:py-16 lg:py-20"
+      className="border-b border-slate-200 bg-slate-50/70 py-14 sm:py-18 lg:py-22"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Reveal className="grid gap-4 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-12">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-12">
+        {/* Editorial Header */}
+        <Reveal className="grid gap-4 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:gap-12">
           <div>
-            <p className="font-mono text-xs font-bold uppercase tracking-widest text-bronze-700">
-              How we collaborate with plant engineers
-            </p>
+            <div className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-bronze-600">
+              <span className="h-1.5 w-1.5 rounded-full bg-bronze-600" />
+              <span>How we collaborate with plant engineers</span>
+            </div>
 
             <h2
               id="about-process-heading"
-              className="mt-3 max-w-xl text-3xl font-bold leading-tight tracking-tight text-brand-950 sm:text-4xl lg:text-5xl"
+              className="mt-3 max-w-xl text-3xl font-bold uppercase leading-[1.08] tracking-tight text-brand-950 sm:text-4xl lg:text-5xl"
             >
-              Selection starts with your operating duty.
+              Selection starts with{" "}
+              <span className="text-bronze-700">your operating duty.</span>
             </h2>
           </div>
 
-          <p className="max-w-lg text-base leading-relaxed text-steel-700">
+          <p className="max-w-lg text-sm sm:text-base leading-relaxed text-slate-600">
             Good recommendations begin with the exact chemical, thermal, and
             hydraulic conditions your equipment faces. Here is our 4-step
             engineering workflow from duty datasheet to verified dispatch.
           </p>
         </Reveal>
 
-        <div
-          ref={workflowRef}
-          className="mt-7 overflow-hidden rounded-2xl border border-[#E8DFD2] bg-[#FFFDFA] sm:mt-9"
-        >
-          <div className="border-b border-[#E8DFD2] px-4 py-3 sm:px-6">
-            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-brand-900">
-              Engineering workflow
-            </p>
-          </div>
+        {/* 2x2 Architectural Bento Grid */}
+        <Reveal delay={80}>
+          <ol
+            role="list"
+            className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6"
+          >
+            {selectionSteps.map((step, index) => {
+              const visual = stepVisuals[index];
+              const Icon = visual?.icon;
 
-          {hasSteps && (
-            <div className="px-4 py-5 sm:px-6 sm:py-6">
-              <div className="relative">
-                {showDesktopTrack && (
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-5 hidden h-px bg-[#DCCDB9] lg:block"
-                    style={{
-                      left: `${50 / selectionSteps.length}%`,
-                      right: `${50 / selectionSteps.length}%`,
-                    }}
-                  >
-                    <div
-                      className={`h-full origin-left bg-bronze-600 motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out ${isVisible
-                          ? "scale-x-100"
-                          : "motion-safe:scale-x-0"
-                        }`}
-                    />
-                  </div>
-                )}
-
-                <ol
-                  role="list"
-                  className="relative m-0 grid list-none p-0 lg:grid-cols-[var(--step-columns)]"
-                  style={{
-                    "--step-columns": `repeat(${selectionSteps.length}, minmax(0, 1fr))`,
-                  }}
+              return (
+                <li
+                  key={step.number}
+                  className="group relative flex flex-col sm:flex-row overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_18px_44px_-24px_rgba(10,17,34,0.12)] transition-all duration-300 hover:border-[#253664]/30 hover:shadow-[0_24px_54px_-22px_rgba(37,54,100,0.18)]"
                 >
-                  {selectionSteps.map((step, index) => {
-                    const visual = stepVisuals[index];
+                  {/* Visual Stage */}
+                  {visual?.image && (
+                    <div className="relative h-52 sm:h-auto sm:w-48 md:w-56 shrink-0 overflow-hidden bg-[#0a1122]">
+                      <Image
+                        src={visual.image}
+                        alt={visual.alt}
+                        fill
+                        sizes="(max-width: 640px) 100vw, 240px"
+                        className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-[#070d1c]/85 via-[#070d1c]/20 to-transparent"
+                      />
 
-                    return (
-                      <li
-                        key={step.number}
-                        className="relative grid min-w-0 grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 pb-6 last:pb-0 sm:gap-x-4 lg:flex lg:flex-col lg:gap-0 lg:px-3 lg:pb-0 xl:px-4"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute bottom-0 left-5 top-5 w-px bg-[#DCCDB9] [li:last-child>&]:hidden lg:hidden"
-                        />
-
-                        <span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[#DCCDB9] bg-[#FFFDFA] font-mono text-xs font-bold text-bronze-700 lg:self-center">
-                          {step.number}
+                      {/* Floating Step Number */}
+                      <div className="absolute top-3.5 left-3.5">
+                        <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#253664]/90 backdrop-blur-md border border-white/15 px-2.5 py-1 font-mono text-xs font-bold text-white shadow-sm">
+                          <span className="text-bronze-300">{step.number}</span>
                         </span>
+                      </div>
 
-                        <div className="min-w-0 lg:mt-5 lg:flex lg:flex-1 lg:flex-col">
-                          <div className="min-w-0">
-                            {step.detail && (
-                              <p className="font-mono text-[11px] font-semibold uppercase leading-snug tracking-wide text-bronze-700">
-                                {step.detail}
-                              </p>
-                            )}
+                      {/* Bottom Visual Label */}
+                      <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center gap-2 text-white">
+                        {Icon && (
+                          <Icon
+                            aria-hidden="true"
+                            className="h-3.5 w-3.5 shrink-0 text-bronze-300"
+                          />
+                        )}
+                        <span className="truncate font-mono text-[11px] font-semibold uppercase tracking-wider text-white/90">
+                          {visual.label}
+                        </span>
+                      </div>
+                    </div>
+                  )}
 
-                            <h3 className="mt-1 text-lg font-bold leading-tight tracking-tight text-brand-950">
-                              {step.title}
-                            </h3>
+                  {/* Step Content */}
+                  <div className="flex flex-1 flex-col justify-between p-5 sm:p-6 gap-4">
+                    <div className="space-y-2">
+                      {step.detail && (
+                        <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-bronze-600">
+                          {step.detail}
+                        </p>
+                      )}
 
-                            <p className="mt-2 text-sm leading-relaxed text-steel-700">
-                              {step.description}
-                            </p>
-                          </div>
+                      <h3 className="text-lg sm:text-xl font-bold leading-tight tracking-tight text-brand-950">
+                        {step.title}
+                      </h3>
 
-                          {visual && (
-                            <div className="mt-3 max-w-md lg:mt-auto lg:max-w-none lg:pt-4">
-                              <StepVisual visual={visual} />
-                            </div>
-                          )}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </div>
+                      <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
+                        {step.description}
+                      </p>
+                    </div>
+
+                    {visual?.fields && (
+                      <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
+                        {visual.fields.map((field) => (
+                          <span
+                            key={field}
+                            className="inline-flex items-center rounded-lg bg-slate-100/90 border border-slate-200/70 px-2.5 py-1 text-[11px] font-mono font-medium text-slate-700"
+                          >
+                            {field}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </Reveal>
+
+        {/* Cohesive Navy Action Bar */}
+        <Reveal delay={140}>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 rounded-3xl bg-[#253664] px-6 py-6 sm:px-8 sm:py-7 text-white shadow-[0_24px_54px_-20px_rgba(37,54,100,0.45)]">
+            <div className="space-y-1">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-bronze-300 block">
+                Application Engineering Desk
+              </span>
+              <p className="text-lg sm:text-xl font-bold tracking-tight">
+                Have operating parameters ready for review?
+              </p>
             </div>
-          )}
 
-          <div className="flex justify-start border-t border-[#E8DFD2] bg-[#F5F1EA] px-4 py-4 sm:justify-end sm:px-6">
-            <Button variant="primary" href="/contact">
-              Start an Engineering Selection
-            </Button>
+            <div className="shrink-0">
+              <Button variant="white" href="/contact">
+                Start an Engineering Selection
+              </Button>
+            </div>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

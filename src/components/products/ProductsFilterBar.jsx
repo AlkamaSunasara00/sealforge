@@ -119,7 +119,7 @@ export default function ProductsFilterBar({
             </span>
           </div>
 
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 border border-slate-200/70 overflow-x-auto no-scrollbar lg:flex-col lg:items-stretch lg:gap-1.5 lg:p-0 lg:bg-transparent lg:border-0 lg:overflow-visible">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/80 lg:flex lg:flex-col lg:items-stretch lg:gap-1.5 lg:p-0 lg:bg-transparent lg:border-0">
             {categories.map((cat) => {
               const isSelected = selectedCategory === cat.id;
               const Icon = cat.icon;
@@ -128,26 +128,26 @@ export default function ProductsFilterBar({
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`inline-flex items-center justify-between gap-2 px-2.5 sm:px-3 lg:px-3.5 py-1.5 lg:py-2.5 rounded-lg lg:rounded-xl text-xs lg:text-[13px] font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                  className={`flex items-center justify-between gap-2 px-3 lg:px-3.5 py-2 lg:py-2.5 rounded-xl text-xs lg:text-[13px] font-semibold transition-all duration-200 cursor-pointer ${
                     isSelected
-                      ? "bg-[#253664] text-white shadow-xs"
-                      : "text-slate-600 hover:text-brand-950 hover:bg-white/75 lg:bg-slate-50/70 lg:hover:bg-slate-100 lg:border lg:border-slate-200/60"
+                      ? "bg-[#253664] text-white shadow-[0_8px_18px_-8px_rgba(37,54,100,0.45)]"
+                      : "bg-white/75 text-slate-700 hover:text-brand-950 hover:bg-white border border-slate-200/50 lg:bg-slate-50/70 lg:hover:bg-slate-100 lg:border-slate-200/60"
                   }`}
                 >
-                  <span className="inline-flex items-center gap-1.5 lg:gap-2.5 min-w-0">
+                  <span className="inline-flex items-center gap-2 lg:gap-2.5 min-w-0">
                     <Icon
                       className={`w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0 ${
                         isSelected ? "text-bronze-300" : "text-slate-400"
                       }`}
                     />
-                    <span className="sm:hidden">{cat.label}</span>
+                    <span className="sm:hidden truncate">{cat.label}</span>
                     <span className="hidden sm:inline truncate">{cat.fullLabel}</span>
                   </span>
                   <span
                     className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md tabular-nums shrink-0 ${
                       isSelected
                         ? "bg-white/15 text-bronze-200"
-                        : "bg-white/80 text-slate-500 border border-slate-200/60"
+                        : "bg-slate-100 text-slate-500 border border-slate-200/60 lg:bg-white/80"
                     }`}
                   >
                     {cat.count}

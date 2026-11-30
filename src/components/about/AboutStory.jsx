@@ -111,11 +111,12 @@ export default function AboutStory() {
         </Reveal>
 
         {/* Desktop photo stage */}
-        <Reveal className="mt-6 hidden overflow-hidden rounded-2xl border border-brand-950/15 bg-[#0D1625] lg:block">
+        <Reveal className="mt-8 hidden lg:block space-y-4">
+          {/* Clean Tab Bar: Active has #253664 blue bg + white text; inactive has no bg + #253664 blue text */}
           <div
             role="group"
             aria-label="Engineering mission chapters"
-            className="grid grid-cols-3 divide-x divide-white/10 border-b border-white/10"
+            className="grid grid-cols-3 gap-2 rounded-2xl border border-slate-200/90 bg-white p-1.5"
           >
             {chapters.map((chapter, index) => {
               const selected = activeIndex === index;
@@ -130,16 +131,16 @@ export default function AboutStory() {
                     setActiveIndex(index);
                     setMobileExpanded(true);
                   }}
-                  className={`flex min-h-12 items-center gap-2.5 border-b-2 px-5 py-2.5 text-left text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-bronze-300 motion-safe:transition-colors xl:px-6 cursor-pointer ${
+                  className={`flex min-h-12 items-center gap-2.5 rounded-xl px-5 py-3 text-left text-sm font-bold outline-none focus-visible:ring-2 focus-visible:ring-[#253664] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] xl:px-6 cursor-pointer ${
                     selected
-                      ? "border-bronze-400 bg-[#253664]/45 text-white"
-                      : "border-transparent text-white/70 hover:bg-white/5 hover:text-white"
+                      ? "bg-[#253664] text-white shadow-[0_10px_24px_-10px_rgba(37,54,100,0.45)]"
+                      : "bg-transparent text-[#253664] hover:bg-[#253664]/[0.05]"
                   }`}
                 >
                   <span
                     aria-hidden="true"
-                    className={`font-mono text-xs ${
-                      selected ? "text-bronze-300" : "text-slate-400"
+                    className={`font-mono text-xs font-bold transition-colors duration-300 ${
+                      selected ? "text-bronze-300" : "text-bronze-600"
                     }`}
                   >
                     {chapter.step}
@@ -152,14 +153,16 @@ export default function AboutStory() {
 
           <div
             id={desktopPanelId}
-            className="relative isolate flex min-h-[350px] items-center overflow-hidden xl:min-h-[390px]"
+            className="relative isolate flex min-h-[360px] items-center overflow-hidden rounded-2xl border border-brand-950/15 bg-[#0D1625] xl:min-h-[400px]"
           >
             {chapters.map((chapter, index) => (
               <div
                 key={chapter.step}
                 aria-hidden={index !== activeIndex}
-                className={`pointer-events-none absolute inset-0 motion-safe:transition-opacity motion-safe:duration-500 ${
-                  index === activeIndex ? "opacity-100" : "opacity-0"
+                className={`pointer-events-none absolute inset-0 transition-all duration-700 ease-out motion-reduce:transition-none ${
+                  index === activeIndex
+                    ? "opacity-100 scale-100"
+                    : "opacity-0 scale-105"
                 }`}
               >
                 <ChapterPhoto chapter={chapter} desktop />
@@ -177,21 +180,24 @@ export default function AboutStory() {
 
             <div
               key={activeChapter.step}
-              className="mission-copy relative z-10 w-[56%] p-7 xl:p-10"
+              className="mission-copy relative z-10 w-[56%] p-7 xl:p-10 transition-all duration-500 ease-out"
             >
               <ChapterDetails chapter={activeChapter} />
             </div>
           </div>
         </Reveal>
 
-        {/* Mobile and tablet chapters */}
-        <div className="mt-5 divide-y divide-steel-200 border-y border-steel-200 lg:hidden">
+        {/* Mobile and tablet chapters with smooth accordion animation */}
+        <div className="mt-6 space-y-2.5 lg:hidden">
           {chapters.map((chapter, index) => {
             const isOpen = activeIndex === index && mobileExpanded;
             const panelId = `${sectionId}-mobile-${chapter.step}`;
 
             return (
-              <div key={chapter.step}>
+              <div
+                key={chapter.step}
+                className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white transition-shadow duration-300"
+              >
                 <h3>
                   <button
                     type="button"
@@ -201,11 +207,17 @@ export default function AboutStory() {
                       setActiveIndex(index);
                       setMobileExpanded(!isOpen);
                     }}
-                    className="flex min-h-12 w-full items-center gap-3 px-2 py-2.5 text-left text-sm font-semibold text-brand-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 sm:text-base"
+                    className={`flex min-h-12 w-full items-center gap-3 px-4 py-3.5 text-left text-sm font-bold transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#253664] sm:text-base cursor-pointer ${
+                      isOpen
+                        ? "bg-[#253664] text-white"
+                        : "bg-transparent text-[#253664] hover:bg-[#253664]/[0.04]"
+                    }`}
                   >
                     <span
                       aria-hidden="true"
-                      className="font-mono text-xs text-bronze-700"
+                      className={`font-mono text-xs font-bold transition-colors duration-300 ${
+                        isOpen ? "text-bronze-300" : "text-bronze-600"
+                      }`}
                     >
                       {chapter.step}
                     </span>
@@ -214,16 +226,22 @@ export default function AboutStory() {
 
                     <ChevronDown
                       aria-hidden="true"
-                      className={`h-4 w-4 shrink-0 motion-safe:transition-transform ${
-                        isOpen ? "rotate-180 text-bronze-700" : ""
+                      className={`h-4 w-4 shrink-0 transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isOpen ? "rotate-180 text-bronze-300" : "text-[#253664]/70"
                       }`}
                     />
                   </button>
                 </h3>
 
-                <div id={panelId} hidden={!isOpen}>
-                  {isOpen && (
-                    <div className="mission-copy mb-4 overflow-hidden rounded-xl border border-brand-800/60 bg-[#0d1b3e]">
+                <div
+                  id={panelId}
+                  aria-hidden={!isOpen}
+                  className={`grid transition-[grid-template-rows,opacity] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                    isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="bg-[#0d1b3e]">
                       <div className="relative aspect-[4/3] w-full overflow-hidden">
                         <ChapterPhoto chapter={chapter} />
                         {/* Subtle bottom overlay blending image into blue text panel */}
@@ -233,11 +251,11 @@ export default function AboutStory() {
                         />
                       </div>
 
-                      <div className="bg-[#0d1b3e] px-5 pb-6 pt-3 sm:px-7 sm:pb-7">
+                      <div className="px-5 pb-6 pt-3 sm:px-7 sm:pb-7">
                         <ChapterDetails chapter={chapter} />
                       </div>
                     </div>
-                  )}
+                  </div>
                 </div>
               </div>
             );

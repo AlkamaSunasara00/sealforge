@@ -53,145 +53,169 @@ const steps = [
 
 export default function EngineeringStory() {
   const [active, setActive] = useState(0);
+  const current = steps[active];
 
   return (
-    <section className="relative bg-slate-50 border-b border-slate-200 py-12 sm:py-16 lg:py-20 overflow-hidden">
+    <section className="relative bg-slate-50 border-b border-slate-200 py-14 sm:py-18 lg:py-22 overflow-hidden">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-12">
         {/* Header */}
         <Reveal>
-          <div className="max-w-3xl space-y-3">
-            <div className="inline-flex items-center gap-2 text-xs font-mono font-bold tracking-wider uppercase text-brand-700">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-700" />
-              <span>HOW WE WORK — APPLICATION-FIRST SELECTION</span>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-3xl space-y-3">
+              <div className="inline-flex items-center gap-2 text-xs font-mono font-bold tracking-wider uppercase text-bronze-600">
+                <span className="w-1.5 h-1.5 rounded-full bg-bronze-600" />
+                <span>HOW WE WORK — APPLICATION-FIRST SELECTION</span>
+              </div>
+
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-950 uppercase leading-[1.08]">
+                SELECTION STARTS WITH<br />
+                <span className="text-bronze-700">YOUR OPERATING DUTY.</span>
+              </h2>
             </div>
 
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-950 uppercase leading-tight">
-              SELECTION STARTS WITH<br />
-              <span className="text-bronze-700">YOUR OPERATING DUTY.</span>
-            </h2>
-
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl font-normal">
-              We do not sell rotating equipment &quot;off a generic shelf.&quot; Our application engineers analyze your operating parameters to ensure first-time-right fit and extended mean time between maintenance (MTBM).
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-md font-normal">
+              We do not sell rotating equipment &quot;off a generic shelf.&quot; Our application engineers analyze your operating parameters to ensure first-time-right fit and extended MTBM.
             </p>
           </div>
         </Reveal>
 
-        {/* Expanding Panels */}
-        <Reveal delay={150}>
-          <ul className="flex h-[40rem] sm:h-[42rem] lg:h-[28rem] flex-col gap-2.5 sm:gap-3 lg:flex-row">
-            {steps.map((st, i) => {
-              const on = i === active;
-              const paramList = st.parameters.split(" • ");
-              return (
-                <li
-                  key={st.step}
-                  className={`min-h-0 min-w-0 basis-0 transition-[flex-grow] duration-500 ease-[cubic-bezier(0.22,0.8,0.2,1)] motion-reduce:transition-none ${
-                    on ? "grow-[5] lg:grow-[4.5]" : "grow"
-                  }`}
-                >
-                  <article
-                    tabIndex={0}
-                    aria-label={`Stage ${st.step}: ${st.title}`}
-                    onMouseEnter={() => setActive(i)}
-                    onFocus={() => setActive(i)}
+        {/* Sleek Split Process: Interactive Step List + Live Photo Stage */}
+        <Reveal delay={100}>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-stretch">
+            {/* Left: Clean Interactive Step List */}
+            <div className="lg:col-span-6 flex flex-col justify-center space-y-3">
+              {steps.map((st, i) => {
+                const on = i === active;
+                const paramList = st.parameters.split(" • ");
+                return (
+                  <button
+                    key={st.step}
+                    type="button"
                     onClick={() => setActive(i)}
-                    className={`group relative h-full w-full cursor-pointer overflow-hidden rounded-2xl bg-slate-950 outline-none ring-offset-2 ring-offset-slate-50 focus-visible:ring-2 focus-visible:ring-brand-700 shadow-lg transition-all duration-300 ${
+                    onMouseEnter={() => setActive(i)}
+                    aria-expanded={on}
+                    className={`group w-full text-left rounded-2xl border p-4 sm:p-5 transition-all duration-300 cursor-pointer ${
                       on
-                        ? "ring-1 ring-bronze-400/50 shadow-[0_24px_50px_-20px_rgba(10,17,34,0.45)]"
-                        : "ring-1 ring-white/10"
+                        ? "bg-white border-[#253664]/30 shadow-[0_18px_40px_-18px_rgba(37,54,100,0.22)] ring-1 ring-[#253664]/10"
+                        : "bg-white/60 border-slate-200/80 hover:bg-white hover:border-slate-300"
                     }`}
                   >
-                    {/* Background Photography */}
+                    <div className="flex items-start gap-3.5 sm:gap-4">
+                      {/* Step Number Badge */}
+                      <span
+                        className={`inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl font-mono text-xs sm:text-sm font-bold transition-colors duration-300 ${
+                          on
+                            ? "bg-[#253664] text-bronze-300 shadow-xs"
+                            : "bg-slate-100 text-slate-500 group-hover:bg-slate-200/70 group-hover:text-brand-950"
+                        }`}
+                      >
+                        {st.step}
+                      </span>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-widest transition-colors ${
+                              on ? "text-bronze-600" : "text-slate-400"
+                            }`}
+                          >
+                            {st.phase}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className={`h-2 w-2 rounded-full shrink-0 transition-colors duration-300 ${
+                              on ? "bg-bronze-500" : "bg-slate-200 group-hover:bg-slate-300"
+                            }`}
+                          />
+                        </div>
+
+                        <h3
+                          className={`mt-0.5 text-base sm:text-lg font-bold tracking-tight transition-colors ${
+                            on ? "text-brand-950" : "text-slate-700 group-hover:text-brand-950"
+                          }`}
+                        >
+                          {st.title}
+                        </h3>
+
+                        {/* Smooth CSS Accordion Reveal for Active Step */}
+                        <div
+                          className={`grid transition-[grid-template-rows,opacity] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                            on ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                          }`}
+                        >
+                          <div className="overflow-hidden">
+                            <p className="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                              {st.description}
+                            </p>
+                            <div className="mt-3 flex flex-wrap gap-1.5">
+                              {paramList.map((param) => (
+                                <span
+                                  key={param}
+                                  className="inline-flex items-center rounded-lg bg-slate-100 border border-slate-200/80 px-2.5 py-1 text-[10px] sm:text-[11px] font-mono font-medium text-slate-700"
+                                >
+                                  {param}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right: Crisp Photographic Stage */}
+            <div className="lg:col-span-6">
+              <div className="relative h-72 sm:h-96 lg:h-full lg:min-h-[460px] w-full overflow-hidden rounded-3xl bg-slate-950 shadow-[0_24px_54px_-20px_rgba(10,17,34,0.28)]">
+                {steps.map((st, i) => (
+                  <div
+                    key={st.step}
+                    aria-hidden={i !== active}
+                    className={`absolute inset-0 transition-all duration-700 ease-out motion-reduce:transition-none ${
+                      i === active
+                        ? "opacity-100 scale-100"
+                        : "opacity-0 scale-105 pointer-events-none"
+                    }`}
+                  >
                     <Image
                       src={st.image}
                       alt={st.title}
                       fill
-                      sizes="(max-width: 1024px) 100vw, 700px"
+                      sizes="(max-width: 1024px) 100vw, 620px"
                       priority={i === 0}
-                      className={`object-cover object-center transition-transform duration-700 ease-out motion-reduce:transition-none ${
-                        on ? "scale-100" : "scale-105"
-                      }`}
+                      className="object-cover object-center"
                     />
+                  </div>
+                ))}
 
-                    {/* Gradient Overlay for Readability */}
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/65 to-slate-950/30"
-                    />
+                {/* Bottom Readability Gradient */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#070d1c]/90 via-[#070d1c]/35 to-transparent"
+                />
 
-                    {/* Collapsed Dimming */}
-                    <div
-                      aria-hidden="true"
-                      className={`absolute inset-0 bg-slate-950 transition-opacity duration-500 motion-reduce:transition-none ${
-                        on ? "opacity-0" : "opacity-50 group-hover:opacity-25"
-                      }`}
-                    />
+                {/* Top-left Active Stage Pill */}
+                <div className="absolute top-4 left-4 sm:top-5 sm:left-5">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-[#070d1c]/70 backdrop-blur-md border border-white/15 px-3.5 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-white">
+                    <span className="h-1.5 w-1.5 rounded-full bg-bronze-400" />
+                    STEP {current.step} · {current.short}
+                  </span>
+                </div>
 
-                    {/* Collapsed State Minimal Tab Display */}
-                    <div
-                      aria-hidden="true"
-                      className={`absolute inset-0 flex items-center justify-between px-4 sm:px-6 transition-opacity duration-200 motion-reduce:transition-none lg:flex-col lg:items-center lg:justify-between lg:py-7 lg:px-0 ${
-                        on ? "pointer-events-none opacity-0" : "opacity-100 delay-150"
-                      }`}
-                    >
-                      <span className="inline-flex items-center justify-center rounded-lg bg-white/10 backdrop-blur-xs border border-white/15 px-2.5 py-1 font-mono text-xs font-bold text-bronze-300">
-                        {st.step}
-                      </span>
-                      <span className="text-xs sm:text-sm font-mono font-bold tracking-wider uppercase text-white lg:[writing-mode:vertical-rl] lg:rotate-180">
-                        {st.short}
-                      </span>
-                      <span className="w-2 h-2 rounded-full bg-white/40 group-hover:bg-bronze-400 transition-colors" />
-                    </div>
-
-                    {/* Expanded State Clean Editorial Content */}
-                    <div
-                      className={`absolute inset-0 flex flex-col justify-between p-5 sm:p-7 lg:p-8 text-white transition-[opacity,transform] duration-400 ease-out motion-reduce:transition-none ${
-                        on
-                          ? "translate-y-0 opacity-100 delay-150 motion-reduce:delay-0"
-                          : "pointer-events-none translate-y-3 opacity-0"
-                      }`}
-                    >
-                      {/* Top Header Tag */}
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="inline-flex items-center gap-2 rounded-full bg-[#070d1c]/65 backdrop-blur-md border border-white/15 px-3 py-1">
-                          <span className="font-mono text-[11px] font-bold text-bronze-300">
-                            STEP {st.step}
-                          </span>
-                          <span className="text-white/35 font-mono text-xs">•</span>
-                          <span className="text-[11px] font-mono uppercase tracking-wider text-slate-200">
-                            {st.phase}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Main Narrative */}
-                      <div className="space-y-3 max-w-xl">
-                        <h3 className="text-xl sm:text-3xl font-bold uppercase tracking-tight text-white leading-tight">
-                          {st.title}
-                        </h3>
-
-                        <p className="text-xs sm:text-sm leading-relaxed text-slate-200 font-normal">
-                          {st.description}
-                        </p>
-
-                        {/* Parameter Pills */}
-                        <div className="pt-1 flex flex-wrap gap-1.5 sm:gap-2">
-                          {paramList.map((param) => (
-                            <span
-                              key={param}
-                              className="inline-flex items-center rounded-lg bg-white/10 backdrop-blur-xs border border-white/15 px-2.5 py-1 text-[10px] sm:text-[11px] font-mono font-medium text-slate-200"
-                            >
-                              {param}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </article>
-                </li>
-              );
-            })}
-          </ul>
+                {/* Bottom Caption */}
+                <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-bronze-300 block">
+                    {current.phase}
+                  </span>
+                  <p className="mt-1 text-base sm:text-xl font-bold uppercase tracking-tight text-white leading-snug">
+                    {current.title}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </Reveal>
       </div>
     </section>

@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 
 export default function SmoothScrollProvider({ children }) {
+  const pathname = usePathname();
+
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return undefined;
@@ -32,6 +35,12 @@ export default function SmoothScrollProvider({ children }) {
       lenis.destroy();
     };
   }, []);
+
+  useEffect(() => {
+    if (window.location.hash) return;
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    window.__lenis?.scrollTo(0, { immediate: true });
+  }, [pathname]);
 
   return children;
 }

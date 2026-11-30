@@ -521,9 +521,12 @@ export default function ProductDetailView({ product, relatedProducts }) {
                   {/* Full-Width Horizontal Cross-Section Diagram */}
                   <CutlassDimensionsDiagram />
 
-                  <div className="overflow-x-auto max-h-[400px] rounded-2xl border border-slate-200 bg-white">
+                  <div
+                    data-lenis-prevent=""
+                    className="overflow-auto overscroll-contain max-h-[400px] rounded-2xl border border-slate-200 bg-white"
+                  >
                     <table className="w-full text-left text-xs border-collapse min-w-[420px]">
-                      <thead className="sticky top-0 bg-slate-50 border-b border-slate-200 text-brand-950 font-mono text-[11px]">
+                      <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 text-brand-950 font-mono text-[11px]">
                         <tr>
                           <th className="p-3 font-bold uppercase tracking-wider">Shaft Dia (Ds)</th>
                           <th className="p-3 font-bold uppercase tracking-wider">Outside Dia (OD)</th>

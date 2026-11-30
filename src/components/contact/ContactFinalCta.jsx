@@ -59,7 +59,7 @@ export default function ContactFinalCta() {
               <Button variant="white" href="#conversation">
                 Talk to Our Engineers
               </Button>
-              <Button variant="primary" href="/#products">
+              <Button variant="primary" href="/products">
                 Explore Products
               </Button>
             </div>

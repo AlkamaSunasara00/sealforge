@@ -67,7 +67,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${jakarta.variable} ${geistMono.variable} scroll-smooth`}
+      className={`${jakarta.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
       <head>

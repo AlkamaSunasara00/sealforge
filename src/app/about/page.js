@@ -1,4 +1,12 @@
 import AboutPage from "@/components/about/AboutPage";
+import {
+  DEFAULT_SOCIAL_IMAGE,
+  ORGANIZATION_ID,
+  SITE_NAME,
+  SITE_URL,
+  buildOrganizationSchema,
+  serializeJsonLd,
+} from "@/lib/seo";
 
 export const metadata = {
   title: "About SealForge | Indian Engineering for Rotating Equipment",
@@ -14,14 +22,29 @@ export const metadata = {
     "water lubricated sleeve bearing supplier",
     "A1 Chunawala Compound Kurla West"
   ],
-  alternates: { canonical: "https://www.sealforge.in/about" },
+  alternates: { canonical: `${SITE_URL}/about` },
   openGraph: {
     title: "About SealForge | Indian Engineering for Rotating Equipment",
     description:
       "Learn about SealForge, a Mumbai-based manufacturer of mechanical seals, industrial centrifugal pumps, and water-lubricated cutlass bearings built for severe duty.",
-    url: "https://www.sealforge.in/about",
-    siteName: "SealForge",
+    url: `${SITE_URL}/about`,
+    siteName: SITE_NAME,
     type: "website",
+    images: [
+      {
+        url: DEFAULT_SOCIAL_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: "About SealForge — Mumbai Rotating Equipment Manufacturer",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About SealForge | Indian Engineering for Rotating Equipment",
+    description:
+      "Learn about SealForge, a Mumbai-based manufacturer of mechanical seals, industrial centrifugal pumps, and water-lubricated cutlass bearings built for severe duty.",
+    images: [DEFAULT_SOCIAL_IMAGE],
   },
 };
 
@@ -30,29 +53,13 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "AboutPage",
-      url: "https://www.sealforge.in/about",
+      url: `${SITE_URL}/about`,
       name: "About SealForge",
       description:
         "SealForge is a Mumbai-based manufacturer of mechanical seals, industrial pumps and water-lubricated cutlass bearings.",
-      about: { "@id": "https://www.sealforge.in/#organization" },
+      about: { "@id": ORGANIZATION_ID },
     },
-    {
-      "@type": "Organization",
-      "@id": "https://www.sealforge.in/#organization",
-      name: "SealForge",
-      url: "https://www.sealforge.in",
-      slogan: "Precision. Performance. Trust.",
-      email: "sales@sealforge.in",
-      telephone: "+91 99878 15272",
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: "A1 Chunawala Compound, LBS Marg, Kurla (West)",
-        addressLocality: "Mumbai",
-        addressRegion: "Maharashtra",
-        postalCode: "400070",
-        addressCountry: "IN",
-      },
-    },
+    buildOrganizationSchema(),
     {
       "@type": "BreadcrumbList",
       itemListElement: [
@@ -60,13 +67,13 @@ const jsonLd = {
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://www.sealforge.in/",
+          item: `${SITE_URL}/`,
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "About",
-          item: "https://www.sealforge.in/about",
+          item: `${SITE_URL}/about`,
         },
       ],
     },
@@ -79,7 +86,7 @@ export default function AboutRoute() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          __html: serializeJsonLd(jsonLd),
         }}
       />
       <AboutPage />

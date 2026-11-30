@@ -42,7 +42,7 @@ export default function Reveal({
 
   const animationClasses = isVisible
     ? "translate-y-0 opacity-100"
-    : "translate-y-6 opacity-0";
+    : "reveal-pending translate-y-6 opacity-0";
 
   return (
     <Element

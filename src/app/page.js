@@ -4,6 +4,14 @@ import MaterialsSection from "@/components/home/MaterialsSection";
 import ApplicationsSection from "@/components/home/ApplicationsSection";
 import EngineeringStory from "@/components/home/EngineeringStory";
 import FinalCtaSection from "@/components/home/FinalCtaSection";
+import {
+  DEFAULT_SOCIAL_IMAGE,
+  ORGANIZATION_ID,
+  SITE_NAME,
+  SITE_URL,
+  buildOrganizationSchema,
+  serializeJsonLd,
+} from "@/lib/seo";
 
 export const metadata = {
   title: "SealForge | Mechanical Seals, Industrial Pumps & Cutlass Bearings",
@@ -22,14 +30,29 @@ export const metadata = {
     "ISO 5199 centrifugal pump",
     "A1 Chunawala Compound Kurla West"
   ],
-  alternates: { canonical: "https://www.sealforge.in/" },
+  alternates: { canonical: `${SITE_URL}/` },
   openGraph: {
     title: "SealForge | Mechanical Seals, Industrial Pumps & Cutlass Bearings",
     description:
       "SealForge manufactures precision mechanical seals (SF Series), industrial centrifugal pumps, and water-lubricated cutlass bearings in Mumbai, India.",
-    url: "https://www.sealforge.in/",
-    siteName: "SealForge",
+    url: `${SITE_URL}/`,
+    siteName: SITE_NAME,
     type: "website",
+    images: [
+      {
+        url: DEFAULT_SOCIAL_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: "SealForge — Mechanical Seals, Industrial Pumps & Cutlass Bearings",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SealForge | Mechanical Seals, Industrial Pumps & Cutlass Bearings",
+    description:
+      "SealForge manufactures precision mechanical seals (SF Series), industrial centrifugal pumps, and water-lubricated cutlass bearings in Mumbai, India.",
+    images: [DEFAULT_SOCIAL_IMAGE],
   },
 };
 
@@ -38,33 +61,14 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "WebSite",
-      url: "https://www.sealforge.in/",
-      name: "SealForge",
-      description: "Indian manufacturer of mechanical seals, industrial pumps and water-lubricated cutlass bearings.",
-      potentialAction: {
-        "@type": "SearchAction",
-        target: "https://www.sealforge.in/products?q={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
+      "@id": `${SITE_URL}/#website`,
+      url: `${SITE_URL}/`,
+      name: SITE_NAME,
+      description:
+        "Indian manufacturer of mechanical seals, industrial pumps and water-lubricated cutlass bearings.",
+      publisher: { "@id": ORGANIZATION_ID },
     },
-    {
-      "@type": "Organization",
-      "@id": "https://www.sealforge.in/#organization",
-      name: "SealForge",
-      url: "https://www.sealforge.in",
-      logo: "https://www.sealforge.in/sealforge.svg",
-      slogan: "Precision. Performance. Trust.",
-      email: "sales@sealforge.in",
-      telephone: "+91 99878 15272",
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: "A1 Chunawala Compound, LBS Marg, Kurla (West)",
-        addressLocality: "Mumbai",
-        addressRegion: "Maharashtra",
-        postalCode: "400070",
-        addressCountry: "IN",
-      },
-    },
+    buildOrganizationSchema({ includeContactPoint: true }),
   ],
 };
 
@@ -74,7 +78,7 @@ export default function Home() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          __html: serializeJsonLd(jsonLd),
         }}
       />
       <main className="w-full flex flex-col">

@@ -199,3 +199,15 @@ body {
     transform: translateY(0);
   }
 }
+
+html:not(.js) .reveal-pending {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Standalone 404 page: hide shared navbar, spacer, and footer on any 404 route */
+body:has([data-not-found-page]) header,
+body:has([data-not-found-page]) [data-navbar-spacer],
+body:has([data-not-found-page]) footer {
+  display: none !important;
+}

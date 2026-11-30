@@ -3,6 +3,7 @@ import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SmoothScrollProvider from "@/components/layout/SmoothScrollProvider";
+import { DEFAULT_SOCIAL_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -17,7 +18,12 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+const isPreviewDeployment =
+  process.env.VERCEL_ENV === "preview" ||
+  process.env.NEXT_PUBLIC_VERCEL_ENV === "preview";
+
 export const metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "SealForge | Precision Industrial Seals, Bearings & Process Pumps",
   description:
     "SealForge manufactures precision-engineered mechanical seals (balanced, unbalanced, cartridge, OEM replacement), water-lubricated cutlass bearings, and industrial process pumps. Precision. Performance. Trust.",
@@ -35,16 +41,42 @@ export const metadata = {
     "ISO 5199 pumps"
   ],
   authors: [{ name: "SealForge Engineering" }],
-  icons: {
-    icon: "/sealforge-white.svg",
-    shortcut: "/sealforge-white.svg",
-    apple: "/sealforge-white.svg",
+  robots: isPreviewDeployment
+    ? { index: false, follow: false }
+    : { index: true, follow: true },
+  openGraph: {
+    siteName: SITE_NAME,
+    locale: "en_IN",
+    type: "website",
+    images: [
+      {
+        url: DEFAULT_SOCIAL_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: "SealForge — Mechanical Seals, Industrial Pumps & Cutlass Bearings",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [DEFAULT_SOCIAL_IMAGE],
   },
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${geistMono.variable} scroll-smooth`}>
+    <html
+      lang="en"
+      className={`${jakarta.variable} ${geistMono.variable} scroll-smooth`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "document.documentElement.classList.add('js');",
+          }}
+        />
+      </head>
       <body className="min-h-screen flex flex-col font-sans bg-white text-steel-900 selection:bg-brand-700 selection:text-white">
         <SmoothScrollProvider>
           <Navbar />

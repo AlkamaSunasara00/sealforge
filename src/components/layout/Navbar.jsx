@@ -94,7 +94,11 @@ export default function Navbar() {
     <>
       {/* Only reserve top space on pages without a full-bleed dark hero */}
       {!hasDarkHero && (
-        <div className="h-16 sm:h-[68px] w-full shrink-0" aria-hidden="true" />
+        <div
+          data-navbar-spacer=""
+          className="h-16 sm:h-[68px] w-full shrink-0"
+          aria-hidden="true"
+        />
       )}
 
       <header className="fixed top-0 inset-x-0 z-50 w-full">

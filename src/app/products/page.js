@@ -1,5 +1,13 @@
 import React from "react";
 import ProductsPageContent from "@/components/products/ProductsPageContent";
+import {
+  DEFAULT_SOCIAL_IMAGE,
+  ORGANIZATION_ID,
+  SITE_NAME,
+  SITE_URL,
+  buildOrganizationSchema,
+  serializeJsonLd,
+} from "@/lib/seo";
 
 export const metadata = {
   title: "Industrial Mechanical Seals, Pumps & Bearings | SealForge",
@@ -20,15 +28,30 @@ export const metadata = {
     "A1 Chunawala Compound Kurla West"
   ],
   alternates: {
-    canonical: "https://www.sealforge.in/products",
+    canonical: `${SITE_URL}/products`,
   },
   openGraph: {
     title: "Industrial Mechanical Seals, Pumps & Bearings | SealForge",
     description:
       "Explore SealForge industrial mechanical seals (SF Series), non-API overhung pumps (metallic & polymer-lined), and water-lubricated cutlass bearings (25–400mm). Built for demanding rotating equipment.",
-    url: "https://www.sealforge.in/products",
-    siteName: "SealForge",
+    url: `${SITE_URL}/products`,
+    siteName: SITE_NAME,
     type: "website",
+    images: [
+      {
+        url: DEFAULT_SOCIAL_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: "SealForge Industrial Mechanical Seals, Pumps & Cutlass Bearings",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Industrial Mechanical Seals, Pumps & Bearings | SealForge",
+    description:
+      "Explore SealForge industrial mechanical seals (SF Series), non-API overhung pumps (metallic & polymer-lined), and water-lubricated cutlass bearings (25–400mm).",
+    images: [DEFAULT_SOCIAL_IMAGE],
   },
 };
 
@@ -37,11 +60,11 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "CollectionPage",
-      url: "https://www.sealforge.in/products",
+      url: `${SITE_URL}/products`,
       name: "SealForge Products — Mechanical Seals, Industrial Pumps & Cutlass Bearings",
       description:
         "Complete product catalog of SealForge mechanical seals, chemical process centrifugal pumps, and water-lubricated sleeve bearings.",
-      about: { "@id": "https://www.sealforge.in/#organization" },
+      about: { "@id": ORGANIZATION_ID },
       mainEntity: {
         "@type": "ItemList",
         itemListElement: [
@@ -50,42 +73,26 @@ const jsonLd = {
             position: 1,
             name: "Mechanical Seals (SF Series)",
             description: "Seven series covering balanced, unbalanced, PTFE bellows, and Grundfos replacement seals.",
-            url: "https://www.sealforge.in/products#mechanical-seals"
+            url: `${SITE_URL}/products#mechanical-seals`
           },
           {
             "@type": "ListItem",
             position: 2,
             name: "Industrial Centrifugal Pumps",
             description: "Non-API overhung pumps in metallic, solid polymer, and polymer-lined constructions up to 600 m³/hr.",
-            url: "https://www.sealforge.in/products#industrial-pumps"
+            url: `${SITE_URL}/products#industrial-pumps`
           },
           {
             "@type": "ListItem",
             position: 3,
             name: "Water-Lubricated Cutlass Bearings",
             description: "Sleeve bearings for marine propulsion and vertical pumps from 25 mm to 400 mm shaft diameters.",
-            url: "https://www.sealforge.in/products#cutlass-bearings"
+            url: `${SITE_URL}/products#cutlass-bearings`
           }
         ]
       }
     },
-    {
-      "@type": "Organization",
-      "@id": "https://www.sealforge.in/#organization",
-      name: "SealForge",
-      url: "https://www.sealforge.in",
-      slogan: "Precision. Performance. Trust.",
-      email: "sales@sealforge.in",
-      telephone: "+91 99878 15272",
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: "A1 Chunawala Compound, LBS Marg, Kurla (West)",
-        addressLocality: "Mumbai",
-        addressRegion: "Maharashtra",
-        postalCode: "400070",
-        addressCountry: "IN",
-      },
-    },
+    buildOrganizationSchema(),
     {
       "@type": "BreadcrumbList",
       itemListElement: [
@@ -93,13 +100,13 @@ const jsonLd = {
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://www.sealforge.in",
+          item: `${SITE_URL}/`,
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "Products",
-          item: "https://www.sealforge.in/products",
+          item: `${SITE_URL}/products`,
         },
       ],
     },
@@ -111,7 +118,7 @@ export default function ProductsPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <ProductsPageContent />
     </>

@@ -6,6 +6,15 @@ import {
   getProductBySlug,
   getRelatedProducts,
 } from "@/data/products";
+import {
+  ORGANIZATION_ID,
+  SITE_NAME,
+  SITE_URL,
+  buildOrganizationSchema,
+  buildProductSeo,
+  resolveAbsoluteUrl,
+  serializeJsonLd,
+} from "@/lib/seo";
 
 export function generateStaticParams() {
   return allProducts.map((product) => ({
@@ -19,22 +28,39 @@ export async function generateMetadata({ params }) {
 
   if (!product) {
     return {
-      title: "Product Not Found | SealForge",
+      title: `Product Not Found | ${SITE_NAME}`,
+      robots: { index: false, follow: false },
     };
   }
 
+  const { title, description } = buildProductSeo(product);
+  const productUrl = `${SITE_URL}/products/${product.slug}`;
+  const imageUrl = resolveAbsoluteUrl(product.image);
+
   return {
-    title: `${product.name} (${product.subLabel}) | SealForge`,
-    description: `${product.tagline} Engineered and manufactured by SealForge in Mumbai, India.`,
+    title,
+    description,
     alternates: {
-      canonical: `https://www.sealforge.in/products/${product.slug}`,
+      canonical: productUrl,
     },
     openGraph: {
-      title: `${product.name} | SealForge`,
-      description: product.tagline,
-      url: `https://www.sealforge.in/products/${product.slug}`,
-      siteName: "SealForge",
+      title,
+      description,
+      url: productUrl,
+      siteName: SITE_NAME,
       type: "website",
+      images: [
+        {
+          url: imageUrl,
+          alt: product.name,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [imageUrl],
     },
   };
 }
@@ -48,6 +74,9 @@ export default async function ProductDetailPage({ params }) {
   }
 
   const relatedProducts = getRelatedProducts(product, 3);
+  const { description } = buildProductSeo(product);
+  const productUrl = `${SITE_URL}/products/${product.slug}`;
+  const imageUrl = resolveAbsoluteUrl(product.image);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -55,19 +84,19 @@ export default async function ProductDetailPage({ params }) {
       {
         "@type": "Product",
         name: product.name,
-        description: product.tagline,
+        description,
+        image: imageUrl,
         category: product.categoryLabel,
+        sku: product.id.toUpperCase(),
+        ...(product.subLabel ? { model: product.subLabel } : {}),
         brand: {
           "@type": "Brand",
-          name: "SealForge",
+          name: SITE_NAME,
         },
-        manufacturer: {
-          "@type": "Organization",
-          name: "SealForge",
-          url: "https://www.sealforge.in",
-        },
-        url: `https://www.sealforge.in/products/${product.slug}`,
+        manufacturer: { "@id": ORGANIZATION_ID },
+        url: productUrl,
       },
+      buildOrganizationSchema(),
       {
         "@type": "BreadcrumbList",
         itemListElement: [
@@ -75,19 +104,19 @@ export default async function ProductDetailPage({ params }) {
             "@type": "ListItem",
             position: 1,
             name: "Home",
-            item: "https://www.sealforge.in",
+            item: `${SITE_URL}/`,
           },
           {
             "@type": "ListItem",
             position: 2,
             name: "Products",
-            item: "https://www.sealforge.in/products",
+            item: `${SITE_URL}/products`,
           },
           {
             "@type": "ListItem",
             position: 3,
             name: product.name,
-            item: `https://www.sealforge.in/products/${product.slug}`,
+            item: productUrl,
           },
         ],
       },
@@ -99,7 +128,7 @@ export default async function ProductDetailPage({ params }) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          __html: serializeJsonLd(jsonLd),
         }}
       />
       <ProductDetailView product={product} relatedProducts={relatedProducts} />

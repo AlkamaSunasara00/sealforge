@@ -103,9 +103,9 @@ export default function ContactHero() {
           />
 
           {/* getImageProps supplies Next.js image attributes for the picture fallback. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             {...mobileImage}
+            alt=""
             className={`h-full w-full object-cover object-[center_55%] lg:origin-right lg:object-right motion-safe:transition-transform motion-safe:duration-1000 motion-safe:ease-out ${
               isVisible ? "scale-100" : "motion-safe:scale-[1.035]"
             }`}

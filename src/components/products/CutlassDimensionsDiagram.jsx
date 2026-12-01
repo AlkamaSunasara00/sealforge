@@ -23,6 +23,7 @@ export default function CutlassDimensionsDiagram() {
         <Image
           src={cutlassDimensionsImg}
           alt="Cutlass bearing dimensional cross-section diagram showing Shaft Diameter Ds, Outside Diameter OD, Length L, and Shell Thickness T"
+          loading="lazy"
           className="w-full h-auto object-contain"
           sizes="(max-width: 1024px) 100vw, 720px"
         />

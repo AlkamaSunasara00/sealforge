@@ -119,7 +119,7 @@ export default function Navbar() {
             >
               <Image
                 src={useSolidWhiteBar ? logoBlue : logoWhite}
-                alt="SealForge"
+                alt="SealForge Engineering logo"
                 priority
                 className="h-8 sm:h-9 w-auto object-contain"
               />

@@ -202,10 +202,10 @@ export default function ApplicationsSection() {
                   >
                     <Image
                       src={s.image}
-                      alt={s.name}
+                      alt={`${s.name} — ${s.equipment}`}
                       fill
+                      loading="lazy"
                       sizes="(max-width: 1024px) 100vw, 620px"
-                      priority={i === 0}
                       className="object-cover object-center"
                     />
                   </div>

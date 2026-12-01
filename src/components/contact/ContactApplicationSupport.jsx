@@ -109,6 +109,7 @@ function FactorTile({ factor }) {
             src={image}
             alt=""
             fill
+            loading="lazy"
             sizes={sizes}
             className="object-cover object-center"
           />

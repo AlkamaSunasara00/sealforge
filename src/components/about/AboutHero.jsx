@@ -15,7 +15,7 @@ export default function AboutHero() {
 
       {/* Dark overlay */}
       <div
-        className="absolute inset-0 -z-20 bg-brand-950/82"
+        className="absolute inset-0 -z-20 bg-brand-850/62"
         aria-hidden="true"
       />
 

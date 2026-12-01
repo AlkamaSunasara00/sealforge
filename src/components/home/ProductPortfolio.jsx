@@ -101,8 +101,9 @@ function ProductCard({ sys, index }) {
             <div className="relative w-full h-48 sm:h-64 lg:h-full lg:min-h-[390px] xl:min-h-[430px] transition-transform duration-500 ease-out group-hover:-translate-y-1 group-hover:scale-[1.03]">
               <Image
                 src={sys.productImage}
-                alt={sys.name}
+                alt={`SealForge ${sys.name} engineering equipment`}
                 fill
+                loading="lazy"
                 sizes="(max-width: 640px) 92vw, (max-width: 1024px) 84vw, 540px"
                 className="object-contain drop-shadow-[0_18px_28px_rgba(10,17,34,0.16)]"
               />

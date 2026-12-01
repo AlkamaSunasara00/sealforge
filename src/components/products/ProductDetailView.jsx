@@ -174,7 +174,7 @@ export default function ProductDetailView({ product, relatedProducts }) {
                     {product.image ? (
                       <Image
                         src={product.image}
-                        alt={product.name}
+                        alt={`${product.name} (${product.subLabel}) — SealForge ${product.categoryLabel}`}
                         fill
                         priority
                         sizes="(max-width: 1024px) 100vw, 500px"
@@ -363,8 +363,9 @@ export default function ProductDetailView({ product, relatedProducts }) {
                           {shell.image ? (
                             <Image
                               src={shell.image}
-                              alt={shell.name}
+                              alt={`${shell.name} cutlass bearing shell configuration`}
                               fill
+                              loading="lazy"
                               sizes="(max-width: 640px) 100vw, 320px"
                               className="object-contain p-3 drop-shadow-[0_10px_18px_rgba(7,13,28,0.16)] transition-transform duration-300 group-hover:scale-[1.04]"
                             />
@@ -426,8 +427,9 @@ export default function ProductDetailView({ product, relatedProducts }) {
                           {prof.image ? (
                             <Image
                               src={prof.image}
-                              alt={prof.name}
+                              alt={`${prof.name} water-lubricated cutlass bearing internal groove`}
                               fill
+                              loading="lazy"
                               sizes="(max-width: 640px) 100vw, 320px"
                               className="object-contain p-3 drop-shadow-[0_10px_18px_rgba(7,13,28,0.16)] transition-transform duration-300 group-hover:scale-[1.04]"
                             />

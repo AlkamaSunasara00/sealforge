@@ -95,6 +95,7 @@ export default function AboutProcess() {
                         src={visual.image}
                         alt={visual.alt}
                         fill
+                        loading="lazy"
                         sizes="(max-width: 640px) 100vw, 240px"
                         className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                       />

@@ -23,8 +23,9 @@ export default function ProductCard({ product }) {
           {product.image ? (
             <Image
               src={product.image}
-              alt={product.name}
+              alt={`${product.name} (${product.subLabel}) — SealForge ${product.categoryLabel}`}
               fill
+              loading="lazy"
               sizes="(max-width: 640px) 280px, 300px"
               className="object-contain drop-shadow-[0_12px_16px_rgba(10,25,47,0.22)]"
             />

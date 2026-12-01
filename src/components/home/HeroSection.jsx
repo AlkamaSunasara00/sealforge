@@ -141,6 +141,12 @@ export default function HeroSection() {
     return () => clearTimeout(cleanup);
   }, [exitingIndex]);
 
+  useEffect(() => {
+    if (parallaxRef.current) {
+      parallaxRef.current.style.transform = "translate3d(0px, 0px, 0px)";
+    }
+  }, [activeIndex]);
+
   const handleMouseMove = (e) => {
     if (prefersReducedMotion || !sectionRef.current || !parallaxRef.current) return;
     const rect = sectionRef.current.getBoundingClientRect();
@@ -426,10 +432,7 @@ export default function HeroSection() {
               aria-hidden="true"
             />
 
-            <div
-              ref={parallaxRef}
-              className="relative w-full flex items-center justify-center lg:justify-end will-change-transform transition-transform duration-300 ease-out"
-            >
+            <div className="relative w-full flex items-center justify-center lg:justify-end">
               <div
                 ref={stageRef}
                 className="relative w-full max-w-[420px] sm:max-w-[500px] lg:max-w-[580px] xl:max-w-[640px] 2xl:max-w-[700px] aspect-[4/3] overflow-hidden"
@@ -464,7 +467,10 @@ export default function HeroSection() {
                           />
                         </button>
                       ) : (
-                        <div className="relative w-full h-full">
+                        <div
+                          ref={idx === activeIndex ? parallaxRef : undefined}
+                          className="relative w-full h-full will-change-transform transition-transform duration-300 ease-out"
+                        >
                           <Image
                             src={slide.image}
                             alt={idx === activeIndex ? slide.alt : ""}

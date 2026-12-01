@@ -130,6 +130,7 @@ export default function MaterialsSection() {
                     src={pillar.image}
                     alt={pillar.imageAlt}
                     fill
+                    loading="lazy"
                     sizes="(min-width: 1024px) 45vw, 100vw"
                     className={`object-cover object-center transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isActive
@@ -255,6 +256,7 @@ export default function MaterialsSection() {
                   src={pillar.image}
                   alt={pillar.imageAlt}
                   fill
+                  loading="lazy"
                   sizes="(max-width: 640px) 100vw, 50vw"
                   className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105 brightness-90 contrast-105"
                 />

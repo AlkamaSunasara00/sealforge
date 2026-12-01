@@ -1,8 +1,10 @@
 import { Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
+import { getImageProps } from "next/image";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SmoothScrollProvider from "@/components/layout/SmoothScrollProvider";
+import productsHeroCompositeImg from "@/assets/about/SealForge Industrial Pump Components.png";
 import { DEFAULT_SOCIAL_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -64,6 +66,12 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
+  const { props: productsHeroPreload } = getImageProps({
+    src: productsHeroCompositeImg,
+    alt: "",
+    sizes: "(max-width: 640px) 98vw, (max-width: 1024px) 92vw, 86vw",
+  });
+
   return (
     <html
       lang="en"
@@ -71,6 +79,14 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning
     >
       <head>
+        <link
+          rel="preload"
+          as="image"
+          href={productsHeroPreload.src}
+          imageSrcSet={productsHeroPreload.srcSet}
+          imageSizes={productsHeroPreload.sizes}
+          fetchPriority="low"
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: "document.documentElement.classList.add('js');",

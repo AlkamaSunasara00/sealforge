@@ -7,14 +7,20 @@ import {
   getRelatedProducts,
 } from "@/data/products";
 import {
+  DEFAULT_SOCIAL_IMAGE,
   ORGANIZATION_ID,
   SITE_NAME,
   SITE_URL,
   buildOrganizationSchema,
   buildProductSeo,
-  resolveAbsoluteUrl,
   serializeJsonLd,
 } from "@/lib/seo";
+
+function getProductOgImage(product) {
+  return product?.slug
+    ? `${SITE_URL}/og/products/${product.slug}.png`
+    : DEFAULT_SOCIAL_IMAGE;
+}
 
 export function generateStaticParams() {
   return allProducts.map((product) => ({
@@ -35,7 +41,7 @@ export async function generateMetadata({ params }) {
 
   const { title, description } = buildProductSeo(product);
   const productUrl = `${SITE_URL}/products/${product.slug}`;
-  const imageUrl = resolveAbsoluteUrl(product.image);
+  const imageUrl = getProductOgImage(product);
 
   return {
     title,
@@ -52,6 +58,8 @@ export async function generateMetadata({ params }) {
       images: [
         {
           url: imageUrl,
+          width: 1200,
+          height: 630,
           alt: product.name,
         },
       ],
@@ -76,7 +84,7 @@ export default async function ProductDetailPage({ params }) {
   const relatedProducts = getRelatedProducts(product, 3);
   const { description } = buildProductSeo(product);
   const productUrl = `${SITE_URL}/products/${product.slug}`;
-  const imageUrl = resolveAbsoluteUrl(product.image);
+  const imageUrl = getProductOgImage(product);
 
   const jsonLd = {
     "@context": "https://schema.org",

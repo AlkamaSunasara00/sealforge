@@ -81,6 +81,7 @@ export default function AboutProducts() {
             src={LINEUP_IMAGE}
             alt="SealForge mechanical seals, industrial pumps and impellers, and cutlass bearings arranged in a single lineup"
             fill
+            loading="lazy"
             sizes="100vw"
             className="object-contain object-center drop-shadow-[0_24px_48px_rgba(0,0,0,0.75)]"
           />

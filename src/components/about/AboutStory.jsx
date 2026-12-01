@@ -68,6 +68,7 @@ function ChapterPhoto({ chapter, desktop = false }) {
       src={chapter.src}
       alt={chapter.alt}
       fill
+      loading="lazy"
       sizes="(max-width: 1024px) 100vw, 1280px"
       className="object-cover"
       style={{ objectPosition: desktop ? chapter.position : "center" }}

@@ -91,8 +91,9 @@ function StandardCard({ standard, image, index }) {
           <div className="relative h-28 w-full sm:h-36 lg:h-40">
             <Image
               src={image}
-              alt={standard.title}
+              alt={`${standard.title} engineering reference`}
               fill
+              loading="lazy"
               sizes="(max-width: 1024px) 40vw, 240px"
               className="object-contain object-center drop-shadow-[0_12px_18px_rgba(10,17,34,0.16)] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-105"
             />

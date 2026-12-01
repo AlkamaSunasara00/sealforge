@@ -3,7 +3,10 @@ import ProductPortfolio from "@/components/home/ProductPortfolio";
 import MaterialsSection from "@/components/home/MaterialsSection";
 import ApplicationsSection from "@/components/home/ApplicationsSection";
 import EngineeringStory from "@/components/home/EngineeringStory";
+import TestimonialsSection from "@/components/home/TestimonialsSection";
+import FaqSection from "@/components/home/FaqSection";
 import FinalCtaSection from "@/components/home/FinalCtaSection";
+import { homeFaqs } from "@/data/homeFaq";
 import {
   DEFAULT_SOCIAL_IMAGE,
   ORGANIZATION_ID,
@@ -69,6 +72,18 @@ const jsonLd = {
       publisher: { "@id": ORGANIZATION_ID },
     },
     buildOrganizationSchema({ includeContactPoint: true }),
+    {
+      "@type": "FAQPage",
+      "@id": `${SITE_URL}/#faq`,
+      mainEntity: homeFaqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.answer,
+        },
+      })),
+    },
   ],
 };
 
@@ -97,7 +112,13 @@ export default function Home() {
         {/* Section 05: Application-First Selection Workflow (4 Steps) */}
         <EngineeringStory />
 
-        {/* Section 06: Final Conversion CTA & Direct Engineering Helpline */}
+        {/* Section 06: Field Performance & Client Feedback */}
+        <TestimonialsSection />
+
+        {/* Section 07: Engineering FAQ */}
+        <FaqSection />
+
+        {/* Section 08: Final Conversion CTA & Direct Engineering Helpline */}
         <FinalCtaSection />
       </main>
     </>

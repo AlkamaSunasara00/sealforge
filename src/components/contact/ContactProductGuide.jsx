@@ -233,6 +233,7 @@ export default function ContactProductGuide() {
                     src={active.image}
                     alt={active.imageAlt}
                     fill
+                    loading="lazy"
                     sizes="(max-width: 640px) 80vw, 280px"
                     className="object-contain drop-shadow-[0_18px_32px_rgba(0,0,0,0.75)]"
                   />

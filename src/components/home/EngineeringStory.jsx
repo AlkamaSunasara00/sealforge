@@ -181,10 +181,10 @@ export default function EngineeringStory() {
                   >
                     <Image
                       src={st.image}
-                      alt={st.title}
+                      alt={`${st.title} — SealForge ${st.phase}`}
                       fill
+                      loading="lazy"
                       sizes="(max-width: 1024px) 100vw, 620px"
-                      priority={i === 0}
                       className="object-cover object-center"
                     />
                   </div>

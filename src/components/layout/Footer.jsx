@@ -61,7 +61,8 @@ export default function Footer() {
                 <div className="h-10 sm:h-11 w-auto flex items-center">
                   <Image
                     src={logoWhite}
-                    alt="SealForge"
+                    alt="SealForge Engineering logo"
+                    loading="lazy"
                     className="h-9 sm:h-10 w-auto object-contain"
                   />
                 </div>

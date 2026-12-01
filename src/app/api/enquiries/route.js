@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
+import nodemailer from "nodemailer";
 import { render } from "@react-email/components";
 import {
   buildDatasheetSections,
@@ -23,15 +23,18 @@ function isLocalSiteUrl(url) {
 }
 
 export async function POST(request) {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  const fromEmail = process.env.ENQUIRY_FROM_EMAIL?.trim();
+  const smtpHost = process.env.SMTP_HOST?.trim();
+  const smtpPort = Number(process.env.SMTP_PORT?.trim() || "587");
+  const smtpUser = process.env.SMTP_USER?.trim();
+  const smtpPass = process.env.SMTP_PASS?.trim();
+  const fromEmail = process.env.ENQUIRY_FROM_EMAIL?.trim() || smtpUser;
   const toEmail = process.env.ENQUIRY_TO_EMAIL?.trim();
 
-  if (!apiKey || !fromEmail || !toEmail) {
+  if (!smtpHost || !smtpUser || !smtpPass || !fromEmail || !toEmail) {
     return NextResponse.json(
       {
         error:
-          "Email delivery is not configured on the server. Set RESEND_API_KEY, ENQUIRY_FROM_EMAIL, and ENQUIRY_TO_EMAIL.",
+          "Email delivery is not configured on the server. Set SMTP_HOST, SMTP_USER, SMTP_PASS, ENQUIRY_FROM_EMAIL, and ENQUIRY_TO_EMAIL.",
       },
       { status: 503 },
     );
@@ -85,7 +88,7 @@ export async function POST(request) {
         {
           filename: "sealforge-portfolio-banner.jpg",
           content: bannerBuffer,
-          contentId: "sealforge-banner",
+          cid: "sealforge-banner",
           contentType: "image/jpeg",
         },
       ];
@@ -107,10 +110,19 @@ export async function POST(request) {
       submittedAt,
     });
 
-    const resend = new Resend(apiKey);
-    const { data, error } = await resend.emails.send({
+    const transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: {
+        user: smtpUser,
+        pass: smtpPass,
+      },
+    });
+
+    const info = await transporter.sendMail({
       from: fromEmail,
-      to: [toEmail],
+      to: toEmail,
       replyTo: enquiry.workEmail,
       subject: subjectParts.join(" "),
       html,
@@ -118,14 +130,7 @@ export async function POST(request) {
       ...(inlineAttachments ? { attachments: inlineAttachments } : {}),
     });
 
-    if (error) {
-      return NextResponse.json(
-        { error: error.message || "Failed to deliver enquiry email." },
-        { status: 502 },
-      );
-    }
-
-    return NextResponse.json({ ok: true, id: data?.id || null }, { status: 200 });
+    return NextResponse.json({ ok: true, id: info?.messageId || null }, { status: 200 });
   } catch (err) {
     console.error("Enquiry send error:", err);
     return NextResponse.json(

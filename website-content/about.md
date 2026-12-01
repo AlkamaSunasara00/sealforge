@@ -103,7 +103,7 @@ We do not operate as an impersonal parts distributor. We act as an extension of 
 1. **Datasheet Review:** We begin with your exact operating datasheet—evaluating fluid concentration, temperature, pressure spikes, solids percentage, and shaft speed.
 2. **Material Compatibility Check:** We analyze the complete chemical interaction across wetted faces, secondary elastomers, pump casings, and bearing linings.
 3. **Dimensional Verification:** For replacement duties (including Grundfos, MG, and JC series), we verify shaft diameters, installation lengths, and housing tolerances to guarantee direct drop-in fit.
-4. **Supply & Technical Backing:** Every product is supplied with verified material certificates, installation instructions, and responsive technical support.
+4. **Supply & Technical Backing:** Every product is supplied with verified material certificates, installation instructions, and responsive technical support  .
 
 ---
 

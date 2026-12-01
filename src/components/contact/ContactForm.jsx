@@ -254,14 +254,27 @@ export default function ContactForm() {
       return undefined;
     }
 
+    let innerFrameId;
     const frameId = window.requestAnimationFrame(() => {
-      if (!cardRef.current) return;
-      const top =
-        cardRef.current.getBoundingClientRect().top + window.scrollY - 92;
-      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+      innerFrameId = window.requestAnimationFrame(() => {
+        if (!cardRef.current) return;
+        window.__lenis?.resize();
+        const top = Math.max(
+          0,
+          cardRef.current.getBoundingClientRect().top + window.scrollY - 92,
+        );
+        if (window.__lenis) {
+          window.__lenis.scrollTo(top, { duration: 0.65 });
+        } else {
+          window.scrollTo({ top, behavior: "smooth" });
+        }
+      });
     });
 
-    return () => window.cancelAnimationFrame(frameId);
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      if (innerFrameId) window.cancelAnimationFrame(innerFrameId);
+    };
   }, [statusType, submittedSummary]);
 
   function persistDraft(overrides = {}) {

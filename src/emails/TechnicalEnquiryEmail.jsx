@@ -23,8 +23,8 @@ const COLORS = {
   navyDeep: "#0a1122",
   bronze: "#b6812a",
   bronzeLight: "#f0cf93",
-  tintBg: "#f4f7fb",
-  rowAlt: "#f8fafc",
+  tintBg: "#f5f8fc",
+  rowAlt: "#f8fafd",
   tableHeaderBg: "#eaf0f7",
   border: "#d7e0ec",
   borderLight: "#e6ecf4",
@@ -38,19 +38,85 @@ const FONT_SANS =
 const FONT_MONO =
   'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace';
 
+const RESPONSIVE_CSS = `
+  @media only screen and (max-width: 600px) {
+    .sf-body {
+      padding: 12px 6px !important;
+    }
+    .sf-header {
+      padding: 18px 16px 14px 16px !important;
+    }
+    .sf-content {
+      padding: 20px 16px 18px 16px !important;
+    }
+    .sf-footer {
+      padding: 18px 16px !important;
+    }
+    .sf-stack {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      text-align: left !important;
+    }
+    .sf-stack-gap {
+      padding-bottom: 12px !important;
+    }
+    .sf-header-pill-col {
+      padding-top: 10px !important;
+    }
+    .sf-btn-col {
+      display: block !important;
+      width: 100% !important;
+      padding-right: 0 !important;
+      padding-left: 0 !important;
+      padding-bottom: 10px !important;
+    }
+    .sf-btn {
+      display: block !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+      text-align: center !important;
+    }
+    .sf-label-col {
+      display: block !important;
+      width: 100% !important;
+      padding-right: 0 !important;
+      padding-bottom: 3px !important;
+    }
+    .sf-value-col {
+      display: block !important;
+      width: 100% !important;
+    }
+    .sf-h1 {
+      font-size: 22px !important;
+    }
+  }
+`;
+
 function getAbsoluteSiteUrl(siteUrl) {
-  const raw = (siteUrl || process.env.NEXT_PUBLIC_SITE_URL || "https://www.sealforge.in").trim();
-  const normalized = raw.startsWith("http://") || raw.startsWith("https://") ? raw : `https://${raw}`;
+  const raw = (
+    siteUrl ||
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    "https://www.sealforge.in"
+  ).trim();
+  const normalized =
+    raw.startsWith("http://") || raw.startsWith("https://")
+      ? raw
+      : `https://${raw}`;
   return normalized.replace(/\/+$/, "");
 }
 
 function formatReadableDate(isoString) {
   try {
-    return new Date(isoString).toLocaleString("en-IN", {
-      dateStyle: "medium",
-      timeStyle: "short",
-      timeZone: "Asia/Kolkata",
-    }) + " IST";
+    return (
+      new Date(isoString).toLocaleString("en-IN", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "Asia/Kolkata",
+      }) + " IST"
+    );
   } catch {
     return new Date(isoString).toUTCString();
   }
@@ -64,37 +130,55 @@ export function TechnicalEnquiryEmail({
   bannerSrc,
 }) {
   const baseUrl = getAbsoluteSiteUrl(siteUrl);
-  const bannerUrl = bannerSrc || `${baseUrl}/email/sealforge-portfolio-banner.jpg`;
+  const bannerUrl =
+    bannerSrc || `${baseUrl}/email/sealforge-portfolio-banner.jpg`;
   const previewText = `New Technical Enquiry: ${enquiry.enquiryType} — ${enquiry.companyName}`;
   const formattedTime = formatReadableDate(submittedAt);
 
   const purchaserItems = [
     { label: "Full Name / Engineer", value: enquiry.fullName },
     { label: "Buyer / Company", value: enquiry.companyName },
-    enquiry.endUser ? { label: "End User / Plant", value: enquiry.endUser } : null,
-    { label: "Work Email", value: enquiry.workEmail, href: `mailto:${enquiry.workEmail}` },
+    enquiry.endUser
+      ? { label: "End User / Plant", value: enquiry.endUser }
+      : null,
+    {
+      label: "Work Email",
+      value: enquiry.workEmail,
+      href: `mailto:${enquiry.workEmail}`,
+    },
     {
       label: "Phone / WhatsApp",
       value: enquiry.phoneNumber,
       href: `tel:${enquiry.phoneNumber.replace(/\s+/g, "")}`,
     },
-    enquiry.location ? { label: "Plant / Delivery Location", value: enquiry.location } : null,
+    enquiry.location
+      ? { label: "Plant / Delivery Location", value: enquiry.location }
+      : null,
   ].filter(Boolean);
 
   return (
     <Html lang="en">
-      <Head />
+      <Head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <style>{RESPONSIVE_CSS}</style>
+      </Head>
       <Preview>{previewText}</Preview>
-      <Body style={styles.body}>
+      <Body className="sf-body" style={styles.body}>
         <Container style={styles.container}>
           {/* SealForge Blue Header */}
-          <Section style={styles.header}>
+          <Section className="sf-header" style={styles.header}>
             <Row>
-              <Column style={{ verticalAlign: "middle" }}>
+              <Column className="sf-stack" style={{ verticalAlign: "middle" }}>
                 <Text style={styles.logoBox}>SealForge®</Text>
-                <Text style={styles.brandTagline}>PRECISION · PERFORMANCE · TRUST</Text>
+                <Text style={styles.brandTagline}>
+                  PRECISION · PERFORMANCE · TRUST
+                </Text>
               </Column>
-              <Column align="right" style={{ verticalAlign: "middle" }}>
+              <Column
+                align="right"
+                className="sf-stack sf-header-pill-col"
+                style={{ verticalAlign: "middle" }}
+              >
                 <Text style={styles.headerPill}>TECHNICAL ENQUIRY</Text>
               </Column>
             </Row>
@@ -115,36 +199,58 @@ export function TechnicalEnquiryEmail({
           <Section style={styles.bronzeBar} />
 
           {/* Main White Card Body */}
-          <Section style={styles.contentSection}>
+          <Section className="sf-content" style={styles.contentSection}>
             {/* Title & Timestamp */}
             <Text style={styles.eyebrow}>INCOMING APPLICATION ENQUIRY</Text>
-            <Heading as="h1" style={styles.h1}>
+            <Heading as="h1" className="sf-h1" style={styles.h1}>
               New Technical Enquiry
             </Heading>
             <Text style={styles.timestamp}>Received {formattedTime}</Text>
 
-            {/* Top Highlight Summary Grid */}
+            {/* Top Highlight Summary Grid (Stacks cleanly on mobile) */}
             <Section style={styles.summaryCard}>
               <Row style={styles.summaryTopRow}>
-                <Column style={styles.summaryHalfCol}>
+                <Column
+                  className="sf-stack sf-stack-gap"
+                  style={styles.summaryHalfCol}
+                >
                   <Text style={styles.metaLabel}>PRODUCT CATEGORY</Text>
-                  <Text style={styles.categoryBadge}>{enquiry.enquiryType}</Text>
+                  <Text style={styles.categoryBadge}>
+                    {enquiry.enquiryType}
+                  </Text>
                 </Column>
-                <Column style={styles.summaryHalfColRight}>
+                <Column
+                  className="sf-stack"
+                  style={styles.summaryHalfColRight}
+                >
                   <Text style={styles.metaLabel}>ENQUIRY TYPE</Text>
                   <Text style={styles.metaValue}>{enquiry.nature}</Text>
                 </Column>
               </Row>
               <Row style={styles.summaryBottomRow}>
-                <Column style={styles.summaryHalfCol}>
+                <Column
+                  className="sf-stack sf-stack-gap"
+                  style={styles.summaryHalfCol}
+                >
                   <Text style={styles.metaLabel}>BUYER / COMPANY</Text>
-                  <Text style={styles.metaValueStrong}>{enquiry.companyName}</Text>
+                  <Text style={styles.metaValueStrong}>
+                    {enquiry.companyName}
+                  </Text>
                 </Column>
-                <Column style={styles.summaryHalfColRight}>
+                <Column
+                  className="sf-stack"
+                  style={styles.summaryHalfColRight}
+                >
                   <Text style={styles.metaLabel}>
                     {enquiry.enquiryNo ? "CUSTOMER REF NO." : "CONTACT PERSON"}
                   </Text>
-                  <Text style={enquiry.enquiryNo ? styles.refValue : styles.metaValueStrong}>
+                  <Text
+                    style={
+                      enquiry.enquiryNo
+                        ? styles.refValue
+                        : styles.metaValueStrong
+                    }
+                  >
                     {enquiry.enquiryNo || enquiry.fullName}
                   </Text>
                 </Column>
@@ -153,28 +259,32 @@ export function TechnicalEnquiryEmail({
 
             {/* Full-Width Customer Message */}
             <Section style={styles.sectionBlock}>
-              <Text style={styles.sectionHeading}>Customer Message &amp; Remarks</Text>
+              <Text style={styles.sectionHeading}>
+                Customer Message &amp; Remarks
+              </Text>
               <Section style={styles.messageBox}>
                 <Text style={styles.messageText}>{enquiry.message}</Text>
               </Section>
             </Section>
 
-            {/* Quick Action Buttons */}
+            {/* Quick Action Buttons (Stack full-width on mobile) */}
             <Section style={styles.actionsSection}>
               <Row>
-                <Column style={{ paddingRight: "8px" }}>
+                <Column className="sf-btn-col" style={styles.actionColLeft}>
                   <Button
                     href={`mailto:${enquiry.workEmail}?subject=${encodeURIComponent(
                       `Re: SealForge Technical Enquiry — ${enquiry.enquiryType}`,
                     )}`}
+                    className="sf-btn"
                     style={styles.primaryButton}
                   >
                     Reply to {enquiry.fullName}
                   </Button>
                 </Column>
-                <Column align="right">
+                <Column className="sf-btn-col" style={styles.actionColRight}>
                   <Button
                     href={`tel:${enquiry.phoneNumber.replace(/\s+/g, "")}`}
+                    className="sf-btn"
                     style={styles.bronzeButton}
                   >
                     Call {enquiry.phoneNumber}
@@ -187,7 +297,9 @@ export function TechnicalEnquiryEmail({
             <Section style={styles.sectionBlock}>
               <Section style={styles.tableCard}>
                 <Section style={styles.tableHeader}>
-                  <Text style={styles.tableHeaderTitle}>Purchaser &amp; Contact Details</Text>
+                  <Text style={styles.tableHeaderTitle}>
+                    Purchaser &amp; Contact Details
+                  </Text>
                 </Section>
                 {purchaserItems.map((item, idx) => {
                   const isAlt = idx % 2 === 1;
@@ -200,10 +312,16 @@ export function TechnicalEnquiryEmail({
                         backgroundColor: isAlt ? COLORS.rowAlt : COLORS.cardBg,
                       }}
                     >
-                      <Column style={styles.tableLabelCol}>
+                      <Column
+                        className="sf-label-col"
+                        style={styles.tableLabelCol}
+                      >
                         <Text style={styles.tableLabel}>{item.label}</Text>
                       </Column>
-                      <Column style={styles.tableValueCol}>
+                      <Column
+                        className="sf-value-col"
+                        style={styles.tableValueCol}
+                      >
                         {item.href ? (
                           <Link href={item.href} style={styles.tableLink}>
                             {item.value}
@@ -218,7 +336,7 @@ export function TechnicalEnquiryEmail({
               </Section>
             </Section>
 
-            {/* Populated 4-Tab Datasheet Sections */}
+            {/* Populated Datasheet Sections */}
             {datasheetSections.map((section) => (
               <Section key={section.title} style={styles.sectionBlock}>
                 <Section style={styles.tableCard}>
@@ -229,19 +347,28 @@ export function TechnicalEnquiryEmail({
                   </Section>
                   {section.rows.map((row, idx) => {
                     const isAlt = idx % 2 === 1;
-                    const hasMore = idx < section.rows.length - 1 || section.flags.length > 0;
+                    const hasMore =
+                      idx < section.rows.length - 1 || section.flags.length > 0;
                     return (
                       <Row
                         key={row.label}
                         style={{
                           ...(hasMore ? styles.tableRowBorder : styles.tableRow),
-                          backgroundColor: isAlt ? COLORS.rowAlt : COLORS.cardBg,
+                          backgroundColor: isAlt
+                            ? COLORS.rowAlt
+                            : COLORS.cardBg,
                         }}
                       >
-                        <Column style={styles.tableLabelCol}>
+                        <Column
+                          className="sf-label-col"
+                          style={styles.tableLabelCol}
+                        >
                           <Text style={styles.tableLabel}>{row.label}</Text>
                         </Column>
-                        <Column style={styles.tableValueCol}>
+                        <Column
+                          className="sf-value-col"
+                          style={styles.tableValueCol}
+                        >
                           <Text style={styles.tableValue}>{row.value}</Text>
                         </Column>
                       </Row>
@@ -253,13 +380,23 @@ export function TechnicalEnquiryEmail({
                       style={{
                         ...styles.tableRow,
                         backgroundColor:
-                          section.rows.length % 2 === 1 ? COLORS.rowAlt : COLORS.cardBg,
+                          section.rows.length % 2 === 1
+                            ? COLORS.rowAlt
+                            : COLORS.cardBg,
                       }}
                     >
-                      <Column style={styles.tableLabelCol}>
-                        <Text style={styles.tableLabel}>Selected Requirements</Text>
+                      <Column
+                        className="sf-label-col"
+                        style={styles.tableLabelCol}
+                      >
+                        <Text style={styles.tableLabel}>
+                          Selected Requirements
+                        </Text>
                       </Column>
-                      <Column style={styles.tableValueCol}>
+                      <Column
+                        className="sf-value-col"
+                        style={styles.tableValueCol}
+                      >
                         {section.flags.map((flag) => (
                           <Text key={flag} style={styles.flagItem}>
                             ▪ {flag}
@@ -274,17 +411,23 @@ export function TechnicalEnquiryEmail({
           </Section>
 
           {/* SealForge Blue Footer */}
-          <Section style={styles.footer}>
-            <Text style={styles.footerHeading}>SealForge Application Engineering Desk</Text>
+          <Section className="sf-footer" style={styles.footer}>
+            <Text style={styles.footerHeading}>
+              SealForge Application Engineering Desk
+            </Text>
             <Text style={styles.footerText}>
               Reply directly to this email to respond to{" "}
-              <Link href={`mailto:${enquiry.workEmail}`} style={styles.footerLink}>
+              <Link
+                href={`mailto:${enquiry.workEmail}`}
+                style={styles.footerLink}
+              >
                 {enquiry.fullName} ({enquiry.workEmail})
               </Link>
               .
             </Text>
             <Text style={styles.footerAddress}>
-              A1 Chunawala Compound, LBS Marg, Kurla (West), Mumbai 400 070, Maharashtra, India
+              A1 Chunawala Compound, LBS Marg, Kurla (West), Mumbai 400 070,
+              Maharashtra, India
             </Text>
           </Section>
         </Container>
@@ -323,11 +466,20 @@ export function buildTechnicalEnquiryPlainText({
     `Buyer / Company: ${enquiry.companyName}`,
   );
   if (enquiry.endUser) lines.push(`End User / Plant: ${enquiry.endUser}`);
-  lines.push(`Work Email: ${enquiry.workEmail}`, `Phone / WhatsApp: ${enquiry.phoneNumber}`);
-  if (enquiry.location) lines.push(`Plant / Delivery Location: ${enquiry.location}`);
+  lines.push(
+    `Work Email: ${enquiry.workEmail}`,
+    `Phone / WhatsApp: ${enquiry.phoneNumber}`,
+  );
+  if (enquiry.location) {
+    lines.push(`Plant / Delivery Location: ${enquiry.location}`);
+  }
 
   for (const section of datasheetSections) {
-    lines.push("", section.title.toUpperCase(), "------------------------------------------------------------");
+    lines.push(
+      "",
+      section.title.toUpperCase(),
+      "------------------------------------------------------------",
+    );
     for (const row of section.rows) {
       lines.push(`${row.label}: ${row.value}`);
     }
@@ -355,6 +507,7 @@ const styles = {
     margin: "0",
     padding: "24px 12px",
     color: COLORS.textPrimary,
+    WebkitTextSizeAdjust: "100%",
   },
   container: {
     maxWidth: "600px",
@@ -490,12 +643,14 @@ const styles = {
     fontSize: "13px",
     fontWeight: "600",
     color: COLORS.textPrimary,
+    wordBreak: "break-word",
   },
   metaValueStrong: {
     margin: "0",
     fontSize: "14px",
     fontWeight: "700",
     color: COLORS.navyDeep,
+    wordBreak: "break-word",
   },
   refValue: {
     margin: "0",
@@ -503,6 +658,7 @@ const styles = {
     fontSize: "13px",
     fontWeight: "700",
     color: COLORS.bronze,
+    wordBreak: "break-word",
   },
   sectionBlock: {
     marginBottom: "20px",
@@ -529,28 +685,41 @@ const styles = {
     lineHeight: "1.65",
     color: COLORS.textPrimary,
     whiteSpace: "pre-wrap",
+    wordBreak: "break-word",
   },
   actionsSection: {
     marginBottom: "22px",
+  },
+  actionColLeft: {
+    width: "50%",
+    paddingRight: "6px",
+    verticalAlign: "top",
+  },
+  actionColRight: {
+    width: "50%",
+    paddingLeft: "6px",
+    verticalAlign: "top",
   },
   primaryButton: {
     backgroundColor: COLORS.sealBlue,
     borderRadius: "6px",
     color: "#ffffff",
-    display: "inline-block",
+    display: "block",
+    textAlign: "center",
     fontSize: "13px",
     fontWeight: "700",
-    padding: "10px 16px",
+    padding: "11px 16px",
     textDecoration: "none",
   },
   bronzeButton: {
     backgroundColor: COLORS.bronze,
     borderRadius: "6px",
     color: "#ffffff",
-    display: "inline-block",
+    display: "block",
+    textAlign: "center",
     fontSize: "13px",
     fontWeight: "700",
-    padding: "10px 16px",
+    padding: "11px 16px",
     textDecoration: "none",
   },
   tableCard: {
@@ -562,7 +731,7 @@ const styles = {
   tableHeader: {
     backgroundColor: COLORS.tableHeaderBg,
     borderBottom: `1px solid ${COLORS.border}`,
-    padding: "9px 14px",
+    padding: "10px 14px",
   },
   tableHeaderTitle: {
     margin: "0",
@@ -574,18 +743,19 @@ const styles = {
     color: COLORS.sealBlue,
   },
   tableRow: {
-    padding: "9px 14px",
+    padding: "10px 14px",
   },
   tableRowBorder: {
-    padding: "9px 14px",
+    padding: "10px 14px",
     borderBottom: `1px solid ${COLORS.borderLight}`,
   },
   tableLabelCol: {
-    width: "190px",
+    width: "38%",
     verticalAlign: "top",
     paddingRight: "12px",
   },
   tableValueCol: {
+    width: "62%",
     verticalAlign: "top",
   },
   tableLabel: {
@@ -599,12 +769,14 @@ const styles = {
     fontSize: "13px",
     fontWeight: "500",
     color: COLORS.textPrimary,
+    wordBreak: "break-word",
   },
   tableLink: {
     fontSize: "13px",
     fontWeight: "600",
     color: COLORS.sealBlue,
     textDecoration: "underline",
+    wordBreak: "break-all",
   },
   flagItem: {
     margin: "0 0 4px 0",
@@ -636,6 +808,7 @@ const styles = {
     color: "#ffffff",
     fontWeight: "700",
     textDecoration: "underline",
+    wordBreak: "break-all",
   },
   footerAddress: {
     margin: "0",

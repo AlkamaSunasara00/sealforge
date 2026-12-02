@@ -6,9 +6,11 @@ import Image from "next/image";
 import Button from "@/components/common/Button";
 import Reveal from "@/components/about/Reveal";
 import ProductCard from "./ProductCard";
+import ProductGuidanceSection from "./ProductGuidanceSection";
 import ProductsCtaSection from "./ProductsCtaSection";
 import CutlassDimensionsDiagram from "./CutlassDimensionsDiagram";
 import { materialGuide } from "@/data/products";
+import { getProductGuidance } from "@/data/productGuidance";
 import {
   ChevronRight,
   ArrowLeft,
@@ -56,6 +58,7 @@ export default function ProductDetailView({ product, relatedProducts }) {
   const [isZooming, setIsZooming] = useState(false);
   const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
   const stageRef = useRef(null);
+  const guidance = getProductGuidance(product.slug);
 
   const handleMouseEnter = () => {
     if (!product.image) return;
@@ -594,6 +597,9 @@ export default function ProductDetailView({ product, relatedProducts }) {
           </div>
         </div>
       </section>
+
+      {/* Product-Specific Application & Selection Guidance (Rendered only when configured) */}
+      <ProductGuidanceSection guidance={guidance} />
 
       {/* Supporting Section 1: Material & Duty Selection Guidelines */}
       <section className="py-10 sm:py-12 bg-slate-50/70 border-b border-slate-200">

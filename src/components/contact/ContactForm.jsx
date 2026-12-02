@@ -347,7 +347,6 @@ export default function ContactForm() {
         companyName: payload.companyName,
         workEmail: payload.workEmail,
         enquiryType: payload.enquiryType,
-        enquiryNo: payload.enquiryNo || "",
       });
       setStatusType("success");
       setStatusMessage(
@@ -512,16 +511,6 @@ export default function ContactForm() {
                         {submittedSummary.workEmail}
                       </span>
                     </div>
-                    {submittedSummary.enquiryNo && (
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                          Reference No.
-                        </span>
-                        <span className="font-mono font-semibold text-bronze-700 text-right">
-                          {submittedSummary.enquiryNo}
-                        </span>
-                      </div>
-                    )}
                   </div>
 
                   <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">

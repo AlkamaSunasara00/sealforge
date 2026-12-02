@@ -6,6 +6,7 @@ import {
   getProductBySlug,
   getRelatedProducts,
 } from "@/data/products";
+import { getProductGuidance } from "@/data/productGuidance";
 import {
   DEFAULT_SOCIAL_IMAGE,
   ORGANIZATION_ID,
@@ -82,6 +83,7 @@ export default async function ProductDetailPage({ params }) {
   }
 
   const relatedProducts = getRelatedProducts(product, 3);
+  const guidance = getProductGuidance(product.slug);
   const { description } = buildProductSeo(product);
   const productUrl = `${SITE_URL}/products/${product.slug}`;
   const imageUrl = getProductOgImage(product);
@@ -128,6 +130,22 @@ export default async function ProductDetailPage({ params }) {
           },
         ],
       },
+      ...(guidance?.qas?.length
+        ? [
+            {
+              "@type": "FAQPage",
+              "@id": `${productUrl}#faq`,
+              mainEntity: guidance.qas.map((qa) => ({
+                "@type": "Question",
+                name: qa.question,
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: qa.answer,
+                },
+              })),
+            },
+          ]
+        : []),
     ],
   };
 
